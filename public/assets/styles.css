@@ -712,7 +712,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 56px 0 24px; background: rgba(5, 8, 15, 0.6); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px; }
-.footer-brand img { width: 132px; height: auto; margin-bottom: 16px; }
+.footer-brand img { width: 220px; height: auto; margin-bottom: 16px; }
 .footer-brand p { font-size: 0.8rem; color: var(--muted); max-width: 300px; margin-bottom: 10px; }
 .footer-col { display: grid; gap: 9px; align-content: start; }
 .footer-col h4 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted-2); margin-bottom: 4px; }
@@ -923,7 +923,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
   .invoice-item, .service-item, .ticket-item, .wifi-item { align-items: flex-start; }
   .invoice-amount { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; }
-  .footer-brand img { width: 120px; }
+  .footer-brand img { width: 180px; }
   .powered { margin-top: 18px; }
   .powered--footer .powered-chip img { width: 112px; }
   .dash-tabs { gap: 0; }
