@@ -11,7 +11,10 @@
   <meta property="og:description" content="Internet cepat, stabil, tanpa drama. Cek coverage area dan masuk ke area pelanggan Alinea Network.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://alineanetwork.id/">
-  <meta property="og:image" content="https://alineanetwork.id/assets/logo.svg">
+  <meta property="og:image" content="https://alineanetwork.id/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml">
   <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
@@ -123,11 +126,11 @@
         </div>
 
         <div class="pkg-tabs reveal" role="tablist" aria-label="Kategori paket">
-          <button class="pkg-tab is-active" role="tab" aria-selected="true" data-cat="home">Home</button>
-          <button class="pkg-tab" role="tab" aria-selected="false" data-cat="bisnis">Bisnis</button>
-          <button class="pkg-tab" role="tab" aria-selected="false" data-cat="enterprise">Enterprise</button>
+          <button class="pkg-tab is-active" id="pkg-tab-home" role="tab" aria-selected="true" aria-controls="package-grid" data-cat="home">Home</button>
+          <button class="pkg-tab" id="pkg-tab-bisnis" role="tab" aria-selected="false" aria-controls="package-grid" data-cat="bisnis">Bisnis</button>
+          <button class="pkg-tab" id="pkg-tab-enterprise" role="tab" aria-selected="false" aria-controls="package-grid" data-cat="enterprise">Enterprise</button>
         </div>
-        <div class="pkg-grid reveal" id="package-grid" aria-live="polite"></div>
+        <div class="pkg-grid reveal" id="package-grid" role="tabpanel" aria-label="Daftar paket" aria-live="polite"></div>
         <p class="pkg-note">Harga dapat berubah sewaktu-waktu. Konfirmasi paket dan ketersediaan area melalui WhatsApp admin. Instalasi gratis untuk area terjangkau.</p>
       </div>
     </section>
@@ -160,7 +163,7 @@
               <span class="cov-meta" id="coverage-meta">Memuat data…</span>
             </div>
             <div class="cov-status" id="coverage-status" aria-live="polite"></div>
-            <div class="cov-results" id="coverage-results"></div>
+            <div class="cov-results" id="coverage-results" aria-live="polite"></div>
             <div class="cov-legend">
               <span><i class="lg lg-available"></i> Tersedia</span>
               <span><i class="lg lg-survey"></i> Perlu survey</span>
@@ -272,14 +275,14 @@
               <div class="form-msg" id="dash-error" role="alert"></div>
 
               <div class="dash-tabs" role="tablist" aria-label="Menu pelanggan">
-                <button class="dash-tab is-active" data-panel="ringkasan" role="tab" aria-selected="true">Ringkasan</button>
-                <button class="dash-tab" data-panel="tagihan" role="tab" aria-selected="false">Tagihan</button>
-                <button class="dash-tab" data-panel="layanan" role="tab" aria-selected="false">Layanan</button>
-                <button class="dash-tab" data-panel="tiket" role="tab" aria-selected="false">Tiket</button>
-                <button class="dash-tab" data-panel="wifi" role="tab" aria-selected="false">WiFi</button>
+                <button class="dash-tab is-active" id="dash-tab-ringkasan" data-panel="ringkasan" role="tab" aria-selected="true" aria-controls="panel-ringkasan">Ringkasan</button>
+                <button class="dash-tab" id="dash-tab-tagihan" data-panel="tagihan" role="tab" aria-selected="false" aria-controls="panel-tagihan">Tagihan</button>
+                <button class="dash-tab" id="dash-tab-layanan" data-panel="layanan" role="tab" aria-selected="false" aria-controls="panel-layanan">Layanan</button>
+                <button class="dash-tab" id="dash-tab-tiket" data-panel="tiket" role="tab" aria-selected="false" aria-controls="panel-tiket">Tiket</button>
+                <button class="dash-tab" id="dash-tab-wifi" data-panel="wifi" role="tab" aria-selected="false" aria-controls="panel-wifi">WiFi</button>
               </div>
 
-              <div class="dash-panel is-active" id="panel-ringkasan">
+              <div class="dash-panel is-active" id="panel-ringkasan" role="tabpanel" aria-labelledby="dash-tab-ringkasan">
                 <div class="dash-stats" id="dash-stats"></div>
                 <div class="dash-cols">
                   <div class="dash-card">
@@ -294,7 +297,7 @@
                 <div class="dash-card info-card" id="dash-info"></div>
               </div>
 
-              <div class="dash-panel" id="panel-tagihan">
+              <div class="dash-panel" id="panel-tagihan" role="tabpanel" aria-labelledby="dash-tab-tagihan">
                 <div class="panel-head">
                   <div><h4>Tagihan belum lunas</h4><p>Pembayaran QRIS diproses melalui payment gateway RLRadius.</p></div>
                   <strong class="neon" id="invoice-total">Rp 0</strong>
@@ -302,12 +305,12 @@
                 <div id="invoice-list" class="invoice-list"></div>
               </div>
 
-              <div class="dash-panel" id="panel-layanan">
+              <div class="dash-panel" id="panel-layanan" role="tabpanel" aria-labelledby="dash-tab-layanan">
                 <div class="panel-head"><div><h4>Daftar layanan</h4><p>Status koneksi dan detail paket Anda.</p></div></div>
                 <div id="service-list" class="service-list"></div>
               </div>
 
-              <div class="dash-panel" id="panel-tiket">
+              <div class="dash-panel" id="panel-tiket" role="tabpanel" aria-labelledby="dash-tab-tiket">
                 <div class="panel-head">
                   <div><h4>Tiket gangguan</h4><p>Laporkan kendala dan pantau penanganannya.</p></div>
                   <button class="btn btn-primary btn-sm" id="btn-new-ticket" type="button">+ Buat tiket</button>
@@ -337,7 +340,7 @@
                 <div id="ticket-list" class="ticket-list"></div>
               </div>
 
-              <div class="dash-panel" id="panel-wifi">
+              <div class="dash-panel" id="panel-wifi" role="tabpanel" aria-labelledby="dash-tab-wifi">
                 <div class="panel-head"><div><h4>Perangkat WiFi</h4><p>Status ONU dan SSID yang terdaftar di GenieACS.</p></div></div>
                 <div id="wifi-list" class="wifi-list"></div>
               </div>
@@ -358,12 +361,12 @@
           <p class="section-sub">Kami orang Majalengka yang membangun jaringan untuk Majalengka. Support tidak lewat bot, tapi lewat teknisi yang bisa datang ke rumah Anda.</p>
         </div>
         <div class="feature-grid">
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-bolt"></use></svg></div><h3>Fiber simetris</h3><p>Upload dan download seimbang. Cocok untuk WFH, live streaming, dan CCTV cloud.</p></article>
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-clock"></use></svg></div><h3>Latensi rendah</h3><p>Routing lokal ke IX dan CDN besar, membuat gaming dan video call terasa instan.</p></article>
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-shield"></use></svg></div><h3>Jaringan termonitor</h3><p>Monitoring 24/7, redundansi uplink, dan notifikasi otomatis saat ada gangguan.</p></article>
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-headset"></use></svg></div><h3>Support lokal</h3><p>Tim NOC dan teknisi di Majalengka. Respon cepat, tanpa antre call center nasional.</p></article>
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-wallet"></use></svg></div><h3>Bayar fleksibel</h3><p>QRIS, virtual account, dan reminder WhatsApp. Tagihan transparan tanpa biaya kejut.</p></article>
-          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-building"></use></svg></div><h3>Solusi bisnis</h3><p>Dedicated, managed WiFi, dan prioritas SLA untuk kantor, sekolah, dan UMKM.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-bolt"></use></svg></div><h3>Fiber simetris</h3><p>Upload dan download seimbang. Cocok untuk WFH, live streaming, dan CCTV cloud.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-clock"></use></svg></div><h3>Latensi rendah</h3><p>Routing lokal ke IX dan CDN besar, membuat gaming dan video call terasa instan.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-shield"></use></svg></div><h3>Jaringan termonitor</h3><p>Monitoring 24/7, redundansi uplink, dan notifikasi otomatis saat ada gangguan.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-headset"></use></svg></div><h3>Support lokal</h3><p>Tim NOC dan teknisi di Majalengka. Respon cepat, tanpa antre call center nasional.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-wallet"></use></svg></div><h3>Bayar fleksibel</h3><p>QRIS, virtual account, dan reminder WhatsApp. Tagihan transparan tanpa biaya kejut.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg aria-hidden="true"><use href="#i-building"></use></svg></div><h3>Solusi bisnis</h3><p>Dedicated, managed WiFi, dan prioritas SLA untuk kantor, sekolah, dan UMKM.</p></article>
         </div>
       </div>
     </section>
@@ -414,10 +417,10 @@
           <h2>Siap <span class="grad">nyambung?</span></h2>
           <p class="section-sub">Konsultasi gratis, survey lokasi, atau tanya paket. Tim Alinea siap membantu setiap hari.</p>
           <ul class="contact-list">
-            <li><span class="c-ico"><svg><use href="#i-pin"></use></svg></span><div><strong>Kantor</strong><span>Lingk. Margaluyu No.31, Cicurug, Kec. Majalengka, Kab. Majalengka, Jawa Barat 45412</span></div></li>
-            <li><span class="c-ico"><svg><use href="#i-chat"></use></svg></span><div><strong>WhatsApp</strong><a id="contact-wa" href="#" target="_blank" rel="noopener">Chat admin Alinea</a></div></li>
-            <li><span class="c-ico"><svg><use href="#i-globe"></use></svg></span><div><strong>Website</strong><span>alineanetwork.id</span></div></li>
-            <li><span class="c-ico"><svg><use href="#i-clock"></use></svg></span><div><strong>Jam layanan</strong><span>Senin–Sabtu 08.00–20.00 WIB · NOC 24/7</span></div></li>
+            <li><span class="c-ico"><svg aria-hidden="true"><use href="#i-pin"></use></svg></span><div><strong>Kantor</strong><span>Lingk. Margaluyu No.31, Cicurug, Kec. Majalengka, Kab. Majalengka, Jawa Barat 45412</span></div></li>
+            <li><span class="c-ico"><svg aria-hidden="true"><use href="#i-chat"></use></svg></span><div><strong>WhatsApp</strong><a id="contact-wa" href="#" target="_blank" rel="noopener">Chat admin Alinea</a></div></li>
+            <li><span class="c-ico"><svg aria-hidden="true"><use href="#i-globe"></use></svg></span><div><strong>Website</strong><span>alineanetwork.id</span></div></li>
+            <li><span class="c-ico"><svg aria-hidden="true"><use href="#i-clock"></use></svg></span><div><strong>Jam layanan</strong><span>Senin–Sabtu 08.00–20.00 WIB · NOC 24/7</span></div></li>
           </ul>
           <div class="map-embed">
             <iframe title="Lokasi kantor Alinea Network" src="https://maps.google.com/maps?q=Alinea%20Network%20Cicurug%20Majalengka&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>

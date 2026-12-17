@@ -130,17 +130,26 @@ const header = $('.site-header');
 const navToggle = $('#nav-toggle');
 const navMenu = $('#nav-menu');
 
+const closeNav = () => {
+  navMenu?.classList.remove('is-open');
+  navToggle?.setAttribute('aria-expanded', 'false');
+  navToggle?.setAttribute('aria-label', 'Buka menu');
+};
+
 navToggle?.addEventListener('click', () => {
   const open = navMenu.classList.toggle('is-open');
   navToggle.setAttribute('aria-expanded', String(open));
   navToggle.setAttribute('aria-label', open ? 'Tutup menu' : 'Buka menu');
 });
-$$('#nav-menu a').forEach((a) =>
-  a.addEventListener('click', () => {
-    navMenu.classList.remove('is-open');
-    navToggle?.setAttribute('aria-expanded', 'false');
-  }),
-);
+$$('#nav-menu a').forEach((a) => a.addEventListener('click', closeNav));
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && navMenu?.classList.contains('is-open')) closeNav();
+});
+document.addEventListener('click', (event) => {
+  if (!navMenu?.classList.contains('is-open')) return;
+  if (navMenu.contains(event.target) || navToggle?.contains(event.target)) return;
+  closeNav();
+});
 
 const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
 window.addEventListener('scroll', onScroll, { passive: true });
@@ -185,6 +194,28 @@ $$('[data-counter]').forEach((el) => counterObserver.observe(el));
 
 const yearEl = $('#year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
+
+function wireTabKeys(tabs) {
+  tabs.forEach((tab, index) => {
+    tab.tabIndex = tab.classList.contains('is-active') ? 0 : -1;
+    tab.addEventListener('click', () => {
+      for (const t of tabs) t.tabIndex = t === tab ? 0 : -1;
+    });
+    tab.addEventListener('keydown', (event) => {
+      const keys = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
+      if (!keys.includes(event.key)) return;
+      event.preventDefault();
+      let nextIndex = index;
+      if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === 'Home') nextIndex = 0;
+      else if (event.key === 'End') nextIndex = tabs.length - 1;
+      const next = tabs[nextIndex];
+      next.focus();
+      next.click();
+    });
+  });
+}
 
 /* ------------------------------------------------------------------ */
 /* Paket                                                              */
@@ -320,6 +351,7 @@ $$('.pkg-tab').forEach((tab) => {
   });
 });
 renderPackages('home');
+wireTabKeys($$('.pkg-tab'));
 
 packageGrid?.addEventListener('click', (event) => {
   const btn = event.target.closest('.pkg-choose');
@@ -583,6 +615,10 @@ async function useGeolocation(button) {
         const { latitude, longitude } = pos.coords;
         const data = await api(`/api/coverage/check?lat=${encodeURIComponent(latitude)}&lng=${encodeURIComponent(longitude)}`);
         renderCoverageCheck(data.result);
+        const surveyLat = $('#survey-lat');
+        const surveyLng = $('#survey-lng');
+        if (surveyLat) surveyLat.value = String(latitude);
+        if (surveyLng) surveyLng.value = String(longitude);
         if (coverageState.map) {
           if (coverageState.userMarker) coverageState.userMarker.remove();
           coverageState.userMarker = L.marker([latitude, longitude], { icon: markerIcon('user', 'is-user') })
@@ -624,7 +660,7 @@ function toggleSurvey(open) {
   const show = typeof open === 'boolean' ? open : form.classList.contains('is-hidden');
   form.classList.toggle('is-hidden', !show);
   if (button) button.classList.toggle('is-hidden', show);
-  if (show) form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  if (show) form.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 $('#coverage-form')?.addEventListener('submit', (event) => {
@@ -668,9 +704,11 @@ $('#survey-form')?.addEventListener('submit', async (event) => {
     address: $('#survey-address')?.value.trim(),
     area: $('#survey-area')?.value.trim(),
     note: $('#survey-note')?.value.trim(),
-    lat: angkaAtauNull($('#survey-lat')?.value),
-    lng: angkaAtauNull($('#survey-lng')?.value),
   };
+  const latValue = angkaAtauNull($('#survey-lat')?.value);
+  const lngValue = angkaAtauNull($('#survey-lng')?.value);
+  if (latValue !== null) payload.lat = latValue;
+  if (lngValue !== null) payload.lng = lngValue;
   setBusy(btn, true, 'Mengirim…');
   if (msg) {
     msg.textContent = '';
@@ -916,7 +954,7 @@ function renderTickets(tickets) {
   box.innerHTML = tickets.length
     ? tickets
         .map(
-          (t) => `<button class="ticket-item" type="button" data-ticket="${t.id}">
+          (t) => `<button class="ticket-item" type="button" data-ticket="${esc(t.id)}">
             <div>
               <h5>${esc(t.judul)}</h5>
               <p>${esc(t.notiket || '')} · ${tanggal(t.tgldibuat)} · prioritas ${esc(TICKET_PRIORITY[t.prioritas] || t.prioritas || '—')}</p>
@@ -1058,6 +1096,8 @@ function showPayment(payment) {
           const target = $('#qr-target');
           if (target) {
             const canvas = document.createElement('canvas');
+            canvas.setAttribute('role', 'img');
+            canvas.setAttribute('aria-label', 'Kode QRIS pembayaran invoice');
             await window.QRCode.toCanvas(canvas, payment.qrString, { width: 420, margin: 1, color: { dark: '#05070d', light: '#ffffff' } });
             canvas.style.width = '210px';
             canvas.style.height = '210px';
@@ -1185,6 +1225,7 @@ $$('.dash-tab').forEach((tab) => {
     if (panel === 'wifi' && !wifiLoaded) loadWifi();
   });
 });
+wireTabKeys($$('.dash-tab'));
 
 document.addEventListener('click', (event) => {
   const goto = event.target.closest('[data-goto-panel]');
@@ -1234,10 +1275,17 @@ $('#ticket-form')?.addEventListener('submit', async (event) => {
     alamat: first?.alamat || '',
   };
   setBusy(btn, true, 'Mengirim…');
-  if (msg) msg.textContent = '';
+  if (msg) {
+    msg.textContent = '';
+    msg.classList.remove('is-error');
+  }
   try {
     const data = await api('/api/me/tickets', { method: 'POST', body: JSON.stringify(payload) });
     toast(data.message || 'Tiket berhasil dibuat.');
+    if (msg) {
+      msg.textContent = '';
+      msg.classList.remove('is-error');
+    }
     form.reset();
     form.classList.add('is-hidden');
     await loadTickets();
