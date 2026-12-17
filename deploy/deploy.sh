@@ -38,6 +38,7 @@ trap 'rm -f "$ARCHIVE"' EXIT
 echo "[1/5] membuat arsip"
 tar -czf "$ARCHIVE" -C "$PROJECT_DIR" \
   --exclude=node_modules --exclude=.git --exclude=data/leads.jsonl \
+  --exclude=data/looking-glass-history.json \
   --exclude='*.log' --exclude=.env \
   server.js lib public data package.json README.md
 

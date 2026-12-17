@@ -14,3 +14,6 @@ promo/node_modules/
 promo/out/
 promo/assets/*.pgm
 promo/assets/jingle.wav
+
+# Riwayat latensi runtime (dibuat server, jangan di-commit/deploy)
+data/looking-glass-history.json
