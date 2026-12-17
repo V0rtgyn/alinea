@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alinea Network — Internet Fiber Majalengka | Cepat, Stabil, Tanpa Drama</title>
+  <meta name="description" content="Alinea Network menghadirkan internet fiber optic cepat dan stabil untuk rumah, bisnis, dan instansi di Majalengka. Cek coverage area, lihat paket, dan kelola tagihan pelanggan online. Didukung PT. Sinergi Multidata Utama.">
+  <meta name="theme-color" content="#05070d">
+  <meta name="color-scheme" content="dark">
+  <meta property="og:title" content="Alinea Network — Internet Fiber Majalengka">
+  <meta property="og:description" content="Internet cepat, stabil, tanpa drama. Cek coverage area dan masuk ke area pelanggan Alinea Network.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://alineanetwork.id/">
+  <meta property="og:image" content="https://alineanetwork.id/assets/logo.svg">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/logo.svg" as="image" type="image/svg+xml">
+  <link rel="stylesheet" href="/vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="/assets/styles.css">
+</head>
+<body>
+  <div class="fx" aria-hidden="true">
+    <div class="fx-grid"></div>
+    <div class="fx-orb fx-orb-a"></div>
+    <div class="fx-orb fx-orb-b"></div>
+    <div class="fx-orb fx-orb-c"></div>
+    <div class="fx-noise"></div>
+  </div>
+
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <header class="site-header" id="top">
+    <div class="wrap nav-wrap">
+      <a class="brand" href="#top" aria-label="Alinea Network — beranda">
+        <img src="/assets/logo.svg" alt="Alinea Network" width="208" height="45">
+      </a>
+      <nav class="nav" id="nav-menu" aria-label="Navigasi utama">
+        <a href="#paket">Paket</a>
+        <a href="#coverage">Coverage</a>
+        <a href="#pelanggan">Area Pelanggan</a>
+        <a href="#keunggulan">Keunggulan</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontak">Kontak</a>
+      </nav>
+      <div class="nav-actions">
+        <span class="net-pill" id="net-pill" title="Status layanan">
+          <span class="dot" aria-hidden="true"></span><span id="net-text">Memeriksa jaringan</span>
+        </span>
+        <a class="btn btn-ghost nav-cta" href="#pelanggan">Masuk Pelanggan</a>
+        <button class="hamburger" id="nav-toggle" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="nav-menu">
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <div class="eyebrow"><span class="pulse-dot"></span> ISP lokal Majalengka · Fiber optic · NOC 24/7</div>
+          <h1>Internet <span class="grad">ngebut</span>,<br>stabil, <span class="outline">tanpa drama.</span></h1>
+          <p class="lead">Alinea Network membangun koneksi fiber optic langsung ke rumah dan bisnis Anda di Majalengka. Latensi rendah, upload kencang, dan tim lokal yang benar-benar datang saat dibutuhkan.</p>
+          <div class="hero-cta">
+            <a class="btn btn-primary" href="#coverage"><span>Cek Coverage Area</span><span class="btn-ico" aria-hidden="true">→</span></a>
+            <a class="btn btn-soft" href="#paket">Lihat Paket</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong data-counter="99.8" data-suffix="%">0%</strong><span>Uptime jaringan</span></div>
+            <div class="stat"><strong data-counter="1200" data-suffix="+">0</strong><span>Pelanggan aktif</span></div>
+            <div class="stat"><strong data-counter="10" data-suffix="">0</strong><span>POP &amp; node</span></div>
+            <div class="stat"><strong>24/7</strong><span>Support lokal</span></div>
+          </div>
+          <p class="supported">Didukung oleh <strong>PT. Sinergi Multidata Utama</strong></p>
+        </div>
+
+        <div class="hero-visual reveal" aria-hidden="true">
+          <div class="net-card">
+            <div class="net-top">
+              <span class="net-label"><span class="dot"></span> LIVE NETWORK</span>
+              <span class="mono">MJL-CORE-01</span>
+            </div>
+            <div class="orbit-stage">
+              <div class="orbit orbit-1"></div>
+              <div class="orbit orbit-2"></div>
+              <div class="orbit orbit-3"></div>
+              <div class="core">
+                <img src="/assets/favicon.svg" alt="" width="58" height="58">
+              </div>
+              <span class="node node-a"></span>
+              <span class="node node-b"></span>
+              <span class="node node-c"></span>
+              <span class="node node-d"></span>
+            </div>
+            <div class="net-rows">
+              <div class="net-row"><span>Latency</span><strong class="neon">4 ms</strong></div>
+              <div class="net-row"><span>Throughput</span><strong>100 Mbps</strong></div>
+              <div class="net-row"><span>Packet loss</span><strong class="neon">0,00%</strong></div>
+            </div>
+            <div class="chip chip-1">Fiber to the Home</div>
+            <div class="chip chip-2">Upload simetris</div>
+            <div class="chip chip-3">IPv6 ready</div>
+          </div>
+        </div>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee-track">
+          <span>PT. Sinergi Multidata Utama</span><i></i><span>Fiber Optic</span><i></i><span>NOC 24/7</span><i></i><span>MikroTik</span><i></i><span>Cloudflare</span><i></i><span>GenieACS</span><i></i><span>RLRadius Billing</span><i></i>
+          <span>PT. Sinergi Multidata Utama</span><i></i><span>Fiber Optic</span><i></i><span>NOC 24/7</span><i></i><span>MikroTik</span><i></i><span>Cloudflare</span><i></i><span>GenieACS</span><i></i><span>RLRadius Billing</span><i></i>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAKET -->
+    <section class="section" id="paket">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Paket internet</p>
+            <h2>Pilih kecepatan yang <span class="grad">pas</span> untuk hidup Anda.</h2>
+          </div>
+          <p class="section-sub">Semua paket unlimited tanpa FUP, sudah termasuk perangkat ONU, dan dipasang oleh teknisi lokal. Harga transparan, tanpa biaya tersembunyi.</p>
+        </div>
+
+        <div class="pkg-tabs reveal" role="tablist" aria-label="Kategori paket">
+          <button class="pkg-tab is-active" role="tab" aria-selected="true" data-cat="home">Home</button>
+          <button class="pkg-tab" role="tab" aria-selected="false" data-cat="bisnis">Bisnis</button>
+          <button class="pkg-tab" role="tab" aria-selected="false" data-cat="enterprise">Enterprise</button>
+        </div>
+        <div class="pkg-grid reveal" id="package-grid" aria-live="polite"></div>
+        <p class="pkg-note">Harga dapat berubah sewaktu-waktu. Konfirmasi paket dan ketersediaan area melalui WhatsApp admin. Instalasi gratis untuk area terjangkau.</p>
+      </div>
+    </section>
+
+    <!-- COVERAGE -->
+    <section class="section section-alt" id="coverage">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Coverage area</p>
+            <h2>Sudah sampai ke <span class="grad">lokasi Anda?</span></h2>
+          </div>
+          <p class="section-sub">Cari nama desa atau kecamatan, atau gunakan lokasi GPS Anda. Status bersifat indikatif — tim survey akan memastikan ketersediaan ODP di lokasi.</p>
+        </div>
+
+        <div class="coverage-grid">
+          <div class="panel cov-panel reveal">
+            <form class="cov-search" id="coverage-form" autocomplete="off">
+              <label class="sr-only" for="coverage-input">Cari desa atau kecamatan</label>
+              <div class="input-ico">
+                <svg aria-hidden="true"><use href="#i-pin"></use></svg>
+                <input id="coverage-input" name="q" type="search" placeholder="Contoh: Cicurug, Jatiwangi, Kadipaten…" minlength="2" maxlength="60">
+              </div>
+              <button class="btn btn-primary" type="submit">Cari</button>
+            </form>
+            <div class="cov-tools">
+              <button class="btn btn-soft btn-sm" id="btn-geo" type="button">
+                <svg aria-hidden="true"><use href="#i-target"></use></svg> Gunakan lokasi saya
+              </button>
+              <span class="cov-meta" id="coverage-meta">Memuat data…</span>
+            </div>
+            <div class="cov-status" id="coverage-status" aria-live="polite"></div>
+            <div class="cov-results" id="coverage-results"></div>
+            <div class="cov-legend">
+              <span><i class="lg lg-available"></i> Tersedia</span>
+              <span><i class="lg lg-survey"></i> Perlu survey</span>
+              <span><i class="lg lg-planned"></i> Perencanaan</span>
+            </div>
+            <button class="btn btn-outline btn-block" id="btn-open-survey" type="button">Ajukan survey lokasi gratis →</button>
+
+            <form class="survey-form is-hidden" id="survey-form">
+              <div class="form-grid">
+                <label>Nama lengkap<input id="survey-name" name="name" type="text" required maxlength="80" placeholder="Nama Anda"></label>
+                <label>Nomor WhatsApp<input id="survey-phone" name="phone" type="tel" required maxlength="20" placeholder="08xxxxxxxxxx" inputmode="tel"></label>
+              </div>
+              <label>Alamat lengkap<input id="survey-address" name="address" type="text" required maxlength="300" placeholder="Jalan, RT/RW, desa, kecamatan"></label>
+              <label>Catatan (opsional)<textarea id="survey-note" name="note" rows="2" maxlength="500" placeholder="Patokan lokasi, kebutuhan paket, dll."></textarea></label>
+              <input type="hidden" id="survey-area" name="area">
+              <input type="hidden" id="survey-lat" name="lat">
+              <input type="hidden" id="survey-lng" name="lng">
+              <div class="form-actions">
+                <button class="btn btn-primary" type="submit">Kirim permintaan survey</button>
+                <button class="btn btn-ghost" type="button" id="btn-close-survey">Batal</button>
+              </div>
+              <p class="form-msg" id="survey-msg" role="status"></p>
+            </form>
+          </div>
+
+          <div class="map-wrap reveal">
+            <div id="map" class="map" role="application" aria-label="Peta coverage Alinea Network"></div>
+            <div class="map-overlay">
+              <div class="map-badge"><span class="dot"></span> <strong id="map-area-count">—</strong> area terdata</div>
+              <div class="map-tip">Klik marker untuk detail area</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AREA PELANGGAN -->
+    <section class="section" id="pelanggan">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Area pelanggan</p>
+            <h2>Semua kebutuhan koneksi, <span class="grad">dalam satu tempat.</span></h2>
+          </div>
+          <p class="section-sub">Masuk dengan nomor WhatsApp terdaftar untuk melihat paket, tagihan, tiket gangguan, dan status perangkat WiFi Anda. Terhubung langsung ke sistem billing RLRadius Alinea Network.</p>
+        </div>
+
+        <div class="customer-shell reveal">
+          <aside class="customer-side">
+            <div class="side-brand">
+              <img src="/assets/favicon.svg" alt="" width="42" height="42">
+              <div><strong>Alinea Customer Hub</strong><span>Portal pelanggan aman</span></div>
+            </div>
+            <ul class="side-list">
+              <li><svg aria-hidden="true"><use href="#i-receipt"></use></svg><div><strong>Tagihan real-time</strong><span>Lihat tagihan aktif dan riwayat pembayaran.</span></div></li>
+              <li><svg aria-hidden="true"><use href="#i-wifi"></use></svg><div><strong>Status layanan</strong><span>Pantau status online dan perangkat WiFi.</span></div></li>
+              <li><svg aria-hidden="true"><use href="#i-chat"></use></svg><div><strong>Tiket gangguan</strong><span>Lapor dan pantau progres perbaikan.</span></div></li>
+              <li><svg aria-hidden="true"><use href="#i-shield"></use></svg><div><strong>Data terlindungi</strong><span>Login aman, token tidak pernah disimpan di browser.</span></div></li>
+            </ul>
+            <div class="side-foot">
+              <span class="dot"></span> Terintegrasi RLRadius
+            </div>
+          </aside>
+
+          <div class="customer-main">
+            <!-- login -->
+            <div id="customer-login" class="login-view">
+              <div class="login-copy">
+                <span class="login-badge">Portal Pelanggan</span>
+                <h3>Selamat datang kembali.</h3>
+                <p>Masukkan nomor WhatsApp yang terdaftar pada layanan Alinea Network.</p>
+              </div>
+              <form id="login-form" class="login-form" autocomplete="on">
+                <label>Nomor WhatsApp
+                  <input id="login-phone" name="phone" type="tel" inputmode="tel" autocomplete="username" required placeholder="08xxxxxxxxxx" maxlength="20">
+                </label>
+                <label>Password <span class="muted">(opsional)</span>
+                  <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Kosongkan bila belum diatur" maxlength="128">
+                </label>
+                <p class="hint">Belum punya password? Cukup masukkan nomor WhatsApp. Jika portal meminta password, gunakan ID pelanggan 7 digit atau password yang Anda atur di portal RLRadius.</p>
+                <p class="form-msg" id="login-error" role="alert"></p>
+                <button class="btn btn-primary btn-block" id="login-submit" type="submit">Masuk ke area pelanggan</button>
+                <p class="login-help">Butuh bantuan? <a href="#kontak">Hubungi admin</a></p>
+              </form>
+            </div>
+
+            <!-- dashboard -->
+            <div id="customer-dashboard" class="dash is-hidden">
+              <div class="dash-head">
+                <div class="dash-user">
+                  <div class="avatar" id="dash-initial">A</div>
+                  <div>
+                    <span class="muted">Pelanggan Alinea</span>
+                    <h3 id="dash-name">—</h3>
+                    <span class="dash-id" id="dash-id">ID —</span>
+                  </div>
+                </div>
+                <div class="dash-actions">
+                  <button class="icon-btn" id="btn-refresh" type="button" title="Muat ulang data" aria-label="Muat ulang data">
+                    <svg aria-hidden="true"><use href="#i-refresh"></use></svg>
+                  </button>
+                  <button class="btn btn-soft btn-sm" id="btn-logout" type="button">Keluar</button>
+                </div>
+              </div>
+
+              <div class="dash-loading" id="dash-loading" hidden>
+                <span class="spinner"></span> Memuat data pelanggan…
+              </div>
+              <div class="form-msg" id="dash-error" role="alert"></div>
+
+              <div class="dash-tabs" role="tablist" aria-label="Menu pelanggan">
+                <button class="dash-tab is-active" data-panel="ringkasan" role="tab" aria-selected="true">Ringkasan</button>
+                <button class="dash-tab" data-panel="tagihan" role="tab" aria-selected="false">Tagihan</button>
+                <button class="dash-tab" data-panel="layanan" role="tab" aria-selected="false">Layanan</button>
+                <button class="dash-tab" data-panel="tiket" role="tab" aria-selected="false">Tiket</button>
+                <button class="dash-tab" data-panel="wifi" role="tab" aria-selected="false">WiFi</button>
+              </div>
+
+              <div class="dash-panel is-active" id="panel-ringkasan">
+                <div class="dash-stats" id="dash-stats"></div>
+                <div class="dash-cols">
+                  <div class="dash-card">
+                    <div class="card-head"><h4>Layanan aktif</h4><a href="#pelanggan" data-goto-panel="layanan">Lihat semua</a></div>
+                    <div id="dash-services" class="mini-list"></div>
+                  </div>
+                  <div class="dash-card">
+                    <div class="card-head"><h4>Tagihan terdekat</h4><a href="#pelanggan" data-goto-panel="tagihan">Kelola</a></div>
+                    <div id="dash-invoices" class="mini-list"></div>
+                  </div>
+                </div>
+                <div class="dash-card info-card" id="dash-info"></div>
+              </div>
+
+              <div class="dash-panel" id="panel-tagihan">
+                <div class="panel-head">
+                  <div><h4>Tagihan belum lunas</h4><p>Pembayaran QRIS diproses melalui payment gateway RLRadius.</p></div>
+                  <strong class="neon" id="invoice-total">Rp 0</strong>
+                </div>
+                <div id="invoice-list" class="invoice-list"></div>
+              </div>
+
+              <div class="dash-panel" id="panel-layanan">
+                <div class="panel-head"><div><h4>Daftar layanan</h4><p>Status koneksi dan detail paket Anda.</p></div></div>
+                <div id="service-list" class="service-list"></div>
+              </div>
+
+              <div class="dash-panel" id="panel-tiket">
+                <div class="panel-head">
+                  <div><h4>Tiket gangguan</h4><p>Laporkan kendala dan pantau penanganannya.</p></div>
+                  <button class="btn btn-primary btn-sm" id="btn-new-ticket" type="button">+ Buat tiket</button>
+                </div>
+                <form class="ticket-form is-hidden" id="ticket-form">
+                  <div class="form-grid">
+                    <label>Layanan
+                      <select id="ticket-service"></select>
+                    </label>
+                    <label>Prioritas
+                      <select id="ticket-priority">
+                        <option value="1">Rendah</option>
+                        <option value="2" selected>Sedang</option>
+                        <option value="3">Tinggi</option>
+                        <option value="4">Kritis</option>
+                      </select>
+                    </label>
+                  </div>
+                  <label>Judul<input id="ticket-title" type="text" maxlength="120" placeholder="Contoh: Internet lambat sejak malam" required></label>
+                  <label>Deskripsi<textarea id="ticket-desc" rows="3" maxlength="1500" placeholder="Jelaskan kendala, waktu kejadian, dan indikator lampu ONU." required></textarea></label>
+                  <p class="form-msg" id="ticket-msg" role="status"></p>
+                  <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Kirim tiket</button>
+                    <button class="btn btn-ghost" id="btn-cancel-ticket" type="button">Batal</button>
+                  </div>
+                </form>
+                <div id="ticket-list" class="ticket-list"></div>
+              </div>
+
+              <div class="dash-panel" id="panel-wifi">
+                <div class="panel-head"><div><h4>Perangkat WiFi</h4><p>Status ONU dan SSID yang terdaftar di GenieACS.</p></div></div>
+                <div id="wifi-list" class="wifi-list"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KEUNGGULAN -->
+    <section class="section section-alt" id="keunggulan">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Kenapa Alinea</p>
+            <h2>Bukan cuma cepat. <span class="grad">Dekat.</span></h2>
+          </div>
+          <p class="section-sub">Kami orang Majalengka yang membangun jaringan untuk Majalengka. Support tidak lewat bot, tapi lewat teknisi yang bisa datang ke rumah Anda.</p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-bolt"></use></svg></div><h3>Fiber simetris</h3><p>Upload dan download seimbang. Cocok untuk WFH, live streaming, dan CCTV cloud.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-clock"></use></svg></div><h3>Latensi rendah</h3><p>Routing lokal ke IX dan CDN besar, membuat gaming dan video call terasa instan.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-shield"></use></svg></div><h3>Jaringan termonitor</h3><p>Monitoring 24/7, redundansi uplink, dan notifikasi otomatis saat ada gangguan.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-headset"></use></svg></div><h3>Support lokal</h3><p>Tim NOC dan teknisi di Majalengka. Respon cepat, tanpa antre call center nasional.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-wallet"></use></svg></div><h3>Bayar fleksibel</h3><p>QRIS, virtual account, dan reminder WhatsApp. Tagihan transparan tanpa biaya kejut.</p></article>
+          <article class="feature reveal"><div class="f-ico"><svg><use href="#i-building"></use></svg></div><h3>Solusi bisnis</h3><p>Dedicated, managed WiFi, dan prioritas SLA untuk kantor, sekolah, dan UMKM.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- TESTIMONI -->
+    <section class="section" id="testimoni">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Cerita pelanggan</p>
+            <h2>Mereka sudah <span class="grad">pindah</span> ke fiber.</h2>
+          </div>
+        </div>
+        <div class="testi-grid">
+          <figure class="testi reveal"><blockquote>“Dulu video call meeting sering putus. Sejak pakai Alinea, upload stabil dan teknisi cepat datang waktu pasang.”</blockquote><figcaption><span class="t-ava">RS</span><div><strong>Rizky S.</strong><span>Karyawan swasta · Majalengka</span></div></figcaption></figure>
+          <figure class="testi reveal"><blockquote>“Warung kopi saya jadi ramai karena WiFi kencang. Pelanggan bisa streaming sambil nongkrong.”</blockquote><figcaption><span class="t-ava">DN</span><div><strong>Dewi N.</strong><span>Pemilik kafe · Cigasong</span></div></figcaption></figure>
+          <figure class="testi reveal"><blockquote>“Tagihan jelas, reminder WhatsApp tepat waktu, dan bisa bayar QRIS. Tidak perlu repot ke kantor.”</blockquote><figcaption><span class="t-ava">AP</span><div><strong>Andi P.</strong><span>Guru · Jatiwangi</span></div></figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section section-alt" id="faq">
+      <div class="wrap faq-wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">FAQ</p>
+            <h2>Pertanyaan yang <span class="grad">sering muncul.</span></h2>
+          </div>
+          <p class="section-sub">Belum ketemu jawabannya? Chat admin kami, dijawab manusia asli.</p>
+        </div>
+        <div class="faq-list reveal">
+          <details><summary>Berapa lama proses pemasangan?</summary><p>Setelah survey dan konfirmasi paket, pemasangan biasanya 1–3 hari kerja tergantung ketersediaan ODP dan jadwal teknisi. Untuk area yang sudah tercover, bisa lebih cepat.</p></details>
+          <details><summary>Apakah unlimited dan ada FUP?</summary><p>Semua paket home dan bisnis unlimited tanpa FUP. Kecepatan mengikuti paket yang dipilih. Untuk dedicated, tersedia SLA dan bandwidth 1:1.</p></details>
+          <details><summary>Bagaimana cara cek coverage area?</summary><p>Gunakan fitur cek coverage di halaman ini. Masukkan nama desa/kecamatan atau aktifkan lokasi GPS. Hasilnya indikatif; tim kami akan melakukan survey untuk memastikan ketersediaan ODP.</p></details>
+          <details><summary>Bagaimana cara masuk ke area pelanggan?</summary><p>Klik “Area Pelanggan”, lalu masukkan nomor WhatsApp yang terdaftar. Sistem terhubung langsung ke portal RLRadius Alinea Network. Jika akun memakai password, masukkan password portal Anda.</p></details>
+          <details><summary>Metode pembayaran apa saja yang tersedia?</summary><p>Tagihan dapat dibayar via QRIS dan channel pembayaran yang tersedia di portal RLRadius. Anda juga bisa meminta bantuan admin melalui WhatsApp.</p></details>
+          <details><summary>Apakah bisa untuk bisnis atau kantor?</summary><p>Bisa. Kami menyediakan paket bisnis, dedicated, managed WiFi, dan prioritas SLA. Hubungi tim kami untuk kebutuhan khusus dan survey lokasi.</p></details>
+        </div>
+      </div>
+    </section>
+
+    <!-- KONTAK -->
+    <section class="section" id="kontak">
+      <div class="wrap contact-grid">
+        <div class="contact-copy reveal">
+          <p class="kicker">Hubungi kami</p>
+          <h2>Siap <span class="grad">nyambung?</span></h2>
+          <p class="section-sub">Konsultasi gratis, survey lokasi, atau tanya paket. Tim Alinea siap membantu setiap hari.</p>
+          <ul class="contact-list">
+            <li><span class="c-ico"><svg><use href="#i-pin"></use></svg></span><div><strong>Kantor</strong><span>Lingk. Margaluyu No.31, Cicurug, Kec. Majalengka, Kab. Majalengka, Jawa Barat 45412</span></div></li>
+            <li><span class="c-ico"><svg><use href="#i-chat"></use></svg></span><div><strong>WhatsApp</strong><a id="contact-wa" href="#" target="_blank" rel="noopener">Chat admin Alinea</a></div></li>
+            <li><span class="c-ico"><svg><use href="#i-globe"></use></svg></span><div><strong>Website</strong><span>alineanetwork.id</span></div></li>
+            <li><span class="c-ico"><svg><use href="#i-clock"></use></svg></span><div><strong>Jam layanan</strong><span>Senin–Sabtu 08.00–20.00 WIB · NOC 24/7</span></div></li>
+          </ul>
+          <div class="map-embed">
+            <iframe title="Lokasi kantor Alinea Network" src="https://maps.google.com/maps?q=Alinea%20Network%20Cicurug%20Majalengka&t=&z=15&ie=UTF8&iwloc=&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+          </div>
+        </div>
+        <form class="contact-form panel reveal" id="contact-form">
+          <h3>Kirim pesan</h3>
+          <p>Kami balas melalui WhatsApp pada jam kerja.</p>
+          <div class="form-grid">
+            <label>Nama<input id="contact-name" type="text" required maxlength="80" placeholder="Nama lengkap"></label>
+            <label>Nomor WhatsApp<input id="contact-phone" type="tel" required maxlength="20" placeholder="08xxxxxxxxxx" inputmode="tel"></label>
+          </div>
+          <label>Topik
+            <select id="contact-topic">
+              <option value="pasang-baru">Pasang baru</option>
+              <option value="coverage">Cek coverage</option>
+              <option value="tagihan">Tagihan / pembayaran</option>
+              <option value="gangguan">Gangguan jaringan</option>
+              <option value="bisnis">Kebutuhan bisnis</option>
+              <option value="lainnya">Lainnya</option>
+            </select>
+          </label>
+          <label>Pesan<textarea id="contact-message" rows="4" required maxlength="1000" placeholder="Tulis kebutuhan atau kendala Anda…"></textarea></label>
+          <p class="form-msg" id="contact-msg" role="status"></p>
+          <button class="btn btn-primary btn-block" type="submit">Kirim pesan</button>
+          <p class="tiny">Dengan mengirim, Anda setuju data digunakan untuk menindaklanjuti permintaan.</p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-grid">
+      <div class="footer-brand">
+        <img src="/assets/logo.svg" alt="Alinea Network" width="190" height="41">
+        <p>Internet fiber optic untuk Majalengka. Cepat, stabil, dan dekat dengan pelanggan.</p>
+        <p class="tiny">Alinea Network didukung oleh <strong>PT. Sinergi Multidata Utama</strong>.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Layanan</h4>
+        <a href="#paket">Paket home</a>
+        <a href="#paket">Paket bisnis</a>
+        <a href="#coverage">Cek coverage</a>
+        <a href="#pelanggan">Area pelanggan</a>
+      </div>
+      <div class="footer-col">
+        <h4>Perusahaan</h4>
+        <a href="#keunggulan">Tentang kami</a>
+        <a href="#testimoni">Cerita pelanggan</a>
+        <a href="#faq">FAQ</a>
+        <a href="#kontak">Kontak</a>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <a href="#kontak">Syarat layanan</a>
+        <a href="#kontak">Kebijakan privasi</a>
+        <a href="#kontak">Kebijakan penggunaan wajar</a>
+      </div>
+    </div>
+    <div class="wrap footer-bottom">
+      <span>© <span id="year">2026</span> Alinea Network. Hak cipta dilindungi.</span>
+      <span>Dibangun dengan fiber, kopi, dan kode.</span>
+    </div>
+  </footer>
+
+  <dialog id="modal" class="modal">
+    <div class="modal-head">
+      <h3 id="modal-title">Detail</h3>
+      <button class="icon-btn" id="modal-close" type="button" aria-label="Tutup">✕</button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-actions" id="modal-actions"></div>
+  </dialog>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="false"></div>
+
+  <svg class="svg-sprite" aria-hidden="true">
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="10" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="12" r="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M9 8h6M9 12h6M9 16h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9a12 12 0 0 1 16 0M7 12.5a8 8 0 0 1 10 0M10 16a4 4 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-3 7.5-7 9-4-1.5-7-4.8-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H5a1 1 0 0 0-1 1ZM20 13v4a2 2 0 0 1-2 2h-1v-6h2a1 1 0 0 1 1 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 19c0 1.5-2 2-4 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M16 14h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M4 21V7l8-4 8 4v14M9 21v-5h6v5M8 10h.01M12 10h.01M16 10h.01M8 13h.01M12 13h.01M16 13h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3 12h18M12 3c3 2.6 3 15.4 0 18M12 3c-3 2.6-3 15.4 0 18" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+  </svg>
+
+  <script src="/vendor/leaflet/leaflet.js" defer></script>
+  <script src="/vendor/qrcode.min.js" defer></script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

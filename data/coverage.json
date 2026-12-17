@@ -1,0 +1,126 @@
+{
+  "updatedAt": "2026-12-17",
+  "note": "Data jangkauan indikatif. Status akhir ditentukan oleh survey lokasi. Perbarui file ini seiring penambahan ODP/ODC.",
+  "pops": [
+    { "id": "POP-MJL", "name": "POP Majalengka Kota (HQ)", "role": "Core", "address": "Lingk. Margaluyu No.31, Cicurug, Majalengka", "lat": -6.847096, "lng": 108.2318731, "radiusKm": 7, "maxMbps": 100, "uplink": "10 Gbps", "since": 2019 },
+    { "id": "POP-CGS", "name": "POP Cigasong", "role": "Distribution", "address": "Cigasong, Majalengka", "lat": -6.824, "lng": 108.247, "radiusKm": 4, "maxMbps": 50, "uplink": "1 Gbps", "since": 2021 },
+    { "id": "POP-KDP", "name": "POP Kadipaten", "role": "Distribution", "address": "Kadipaten, Majalengka", "lat": -6.789, "lng": 108.181, "radiusKm": 5, "maxMbps": 50, "uplink": "1 Gbps", "since": 2022 },
+    { "id": "POP-JTW", "name": "POP Jatiwangi", "role": "Distribution", "address": "Jatiwangi, Majalengka", "lat": -6.754, "lng": 108.262, "radiusKm": 5, "maxMbps": 100, "uplink": "1 Gbps", "since": 2022 },
+    { "id": "POP-KRJ", "name": "POP Kertajati", "role": "Distribution", "address": "Kertajati, Majalengka", "lat": -6.676, "lng": 108.197, "radiusKm": 6, "maxMbps": 50, "uplink": "1 Gbps", "since": 2023 },
+    { "id": "POP-TLG", "name": "POP Talaga", "role": "Distribution", "address": "Talaga, Majalengka", "lat": -6.986, "lng": 108.316, "radiusKm": 4, "maxMbps": 30, "uplink": "500 Mbps", "since": 2024 },
+    { "id": "POP-CKJ", "name": "POP Cikijing", "role": "Distribution", "address": "Cikijing, Majalengka", "lat": -7.026, "lng": 108.295, "radiusKm": 4, "maxMbps": 30, "uplink": "500 Mbps", "since": 2024 },
+    { "id": "POP-RJG", "name": "POP Rajagaluh", "role": "Distribution", "address": "Rajagaluh, Majalengka", "lat": -6.838, "lng": 108.34, "radiusKm": 4, "maxMbps": 30, "uplink": "500 Mbps", "since": 2024 },
+    { "id": "POP-LWM", "name": "POP Leuwimunding", "role": "Distribution", "address": "Leuwimunding, Majalengka", "lat": -6.726, "lng": 108.181, "radiusKm": 4, "maxMbps": 30, "uplink": "500 Mbps", "since": 2025 },
+    { "id": "POP-BTJ", "name": "POP Bantarujeg", "role": "Distribution", "address": "Bantarujeg, Majalengka", "lat": -6.941, "lng": 108.225, "radiusKm": 4, "maxMbps": 30, "uplink": "500 Mbps", "since": 2025 }
+  ],
+  "areas": [
+    { "name": "Cicurug", "kecamatan": "Majalengka", "lat": -6.8348, "lng": 108.238, "status": "available", "maxMbps": 100, "popular": true, "note": "Area HQ, ODP padat" },
+    { "name": "Majalengka Wetan", "kecamatan": "Majalengka", "lat": -6.8338, "lng": 108.2335, "status": "available", "maxMbps": 100, "popular": true },
+    { "name": "Majalengka Kulon", "kecamatan": "Majalengka", "lat": -6.836, "lng": 108.2225, "status": "available", "maxMbps": 100, "popular": true },
+    { "name": "Munjul", "kecamatan": "Majalengka", "lat": -6.8308, "lng": 108.218, "status": "available", "maxMbps": 50 },
+    { "name": "Tonjong", "kecamatan": "Majalengka", "lat": -6.8455, "lng": 108.244, "status": "available", "maxMbps": 50 },
+    { "name": "Tarikolot", "kecamatan": "Majalengka", "lat": -6.845, "lng": 108.218, "status": "available", "maxMbps": 50 },
+    { "name": "Babakan Jawa", "kecamatan": "Majalengka", "lat": -6.825, "lng": 108.237, "status": "available", "maxMbps": 50 },
+    { "name": "Kulur", "kecamatan": "Majalengka", "lat": -6.822, "lng": 108.248, "status": "survey", "eta": "Q1 2027" },
+    { "name": "Kawunggirang", "kecamatan": "Majalengka", "lat": -6.815, "lng": 108.225, "status": "available", "maxMbps": 30 },
+    { "name": "Sindangkasih", "kecamatan": "Majalengka", "lat": -6.812, "lng": 108.238, "status": "available", "maxMbps": 30 },
+    { "name": "Cikasarung", "kecamatan": "Majalengka", "lat": -6.849, "lng": 108.226, "status": "available", "maxMbps": 30 },
+    { "name": "Cibodas", "kecamatan": "Majalengka", "lat": -6.852, "lng": 108.252, "status": "survey", "eta": "Q1 2027" },
+
+    { "name": "Cigasong", "kecamatan": "Cigasong", "lat": -6.824, "lng": 108.247, "status": "available", "maxMbps": 50, "popular": true },
+    { "name": "Simpeureum", "kecamatan": "Cigasong", "lat": -6.817, "lng": 108.254, "status": "available", "maxMbps": 50 },
+    { "name": "Cicenang", "kecamatan": "Cigasong", "lat": -6.833, "lng": 108.256, "status": "available", "maxMbps": 30 },
+    { "name": "Karayunan", "kecamatan": "Cigasong", "lat": -6.828, "lng": 108.262, "status": "available", "maxMbps": 30 },
+    { "name": "Tenjolayar", "kecamatan": "Cigasong", "lat": -6.811, "lng": 108.263, "status": "survey", "eta": "Q2 2027" },
+
+    { "name": "Panyingkiran", "kecamatan": "Panyingkiran", "lat": -6.807, "lng": 108.188, "status": "available", "maxMbps": 50 },
+    { "name": "Jatiserang", "kecamatan": "Panyingkiran", "lat": -6.797, "lng": 108.191, "status": "available", "maxMbps": 30 },
+    { "name": "Pasirmuncang", "kecamatan": "Panyingkiran", "lat": -6.817, "lng": 108.177, "status": "available", "maxMbps": 30 },
+    { "name": "Leuwiseeng", "kecamatan": "Panyingkiran", "lat": -6.799, "lng": 108.174, "status": "available", "maxMbps": 30 },
+
+    { "name": "Dawuan", "kecamatan": "Dawuan", "lat": -6.762, "lng": 108.205, "status": "available", "maxMbps": 50 },
+    { "name": "Bojongcideres", "kecamatan": "Dawuan", "lat": -6.772, "lng": 108.219, "status": "available", "maxMbps": 30 },
+    { "name": "Mandapa", "kecamatan": "Dawuan", "lat": -6.751, "lng": 108.194, "status": "available", "maxMbps": 30 },
+    { "name": "Salawana", "kecamatan": "Dawuan", "lat": -6.78, "lng": 108.196, "status": "available", "maxMbps": 30 },
+    { "name": "Baturuyuk", "kecamatan": "Dawuan", "lat": -6.745, "lng": 108.212, "status": "survey", "eta": "Q2 2027" },
+
+    { "name": "Kadipaten", "kecamatan": "Kadipaten", "lat": -6.789, "lng": 108.181, "status": "available", "maxMbps": 50, "popular": true },
+    { "name": "Heuleut", "kecamatan": "Kadipaten", "lat": -6.799, "lng": 108.17, "status": "available", "maxMbps": 30 },
+    { "name": "Cipaku", "kecamatan": "Kadipaten", "lat": -6.781, "lng": 108.191, "status": "available", "maxMbps": 30 },
+    { "name": "Liangjulang", "kecamatan": "Kadipaten", "lat": -6.775, "lng": 108.168, "status": "survey", "eta": "Q3 2027" },
+    { "name": "Pagandon", "kecamatan": "Kadipaten", "lat": -6.794, "lng": 108.191, "status": "available", "maxMbps": 30 },
+    { "name": "Karangsambung", "kecamatan": "Kadipaten", "lat": -6.768, "lng": 108.184, "status": "available", "maxMbps": 30 },
+
+    { "name": "Jatiwangi", "kecamatan": "Jatiwangi", "lat": -6.754, "lng": 108.262, "status": "available", "maxMbps": 100, "popular": true },
+    { "name": "Burujul Kulon", "kecamatan": "Jatiwangi", "lat": -6.745, "lng": 108.255, "status": "available", "maxMbps": 50 },
+    { "name": "Burujul Wetan", "kecamatan": "Jatiwangi", "lat": -6.748, "lng": 108.269, "status": "available", "maxMbps": 50 },
+    { "name": "Andir", "kecamatan": "Jatiwangi", "lat": -6.76, "lng": 108.273, "status": "available", "maxMbps": 50 },
+    { "name": "Loji", "kecamatan": "Jatiwangi", "lat": -6.74, "lng": 108.272, "status": "available", "maxMbps": 30 },
+    { "name": "Sutawangi", "kecamatan": "Jatiwangi", "lat": -6.765, "lng": 108.248, "status": "available", "maxMbps": 30 },
+
+    { "name": "Sukahaji", "kecamatan": "Sukahaji", "lat": -6.788, "lng": 108.283, "status": "available", "maxMbps": 50 },
+    { "name": "Cikalong", "kecamatan": "Sukahaji", "lat": -6.779, "lng": 108.295, "status": "available", "maxMbps": 30 },
+    { "name": "Cimuncang", "kecamatan": "Sukahaji", "lat": -6.795, "lng": 108.276, "status": "available", "maxMbps": 30 },
+
+    { "name": "Leuwimunding", "kecamatan": "Leuwimunding", "lat": -6.726, "lng": 108.181, "status": "available", "maxMbps": 50 },
+    { "name": "Parungjaya", "kecamatan": "Leuwimunding", "lat": -6.736, "lng": 108.19, "status": "available", "maxMbps": 30 },
+    { "name": "Rajawangi", "kecamatan": "Leuwimunding", "lat": -6.716, "lng": 108.174, "status": "available", "maxMbps": 30 },
+    { "name": "Mirat", "kecamatan": "Leuwimunding", "lat": -6.731, "lng": 108.166, "status": "survey", "eta": "Q3 2027" },
+
+    { "name": "Ligung", "kecamatan": "Ligung", "lat": -6.688, "lng": 108.25, "status": "available", "maxMbps": 50 },
+    { "name": "Ampel", "kecamatan": "Ligung", "lat": -6.679, "lng": 108.262, "status": "available", "maxMbps": 30 },
+    { "name": "Bantarwaru", "kecamatan": "Ligung", "lat": -6.701, "lng": 108.241, "status": "available", "maxMbps": 30 },
+    { "name": "Beber", "kecamatan": "Ligung", "lat": -6.697, "lng": 108.265, "status": "survey", "eta": "Q2 2027" },
+
+    { "name": "Kertajati", "kecamatan": "Kertajati", "lat": -6.676, "lng": 108.197, "status": "available", "maxMbps": 50, "popular": true },
+    { "name": "Cisambeng", "kecamatan": "Kertajati", "lat": -6.663, "lng": 108.208, "status": "available", "maxMbps": 50 },
+    { "name": "Mekarjaya", "kecamatan": "Kertajati", "lat": -6.69, "lng": 108.185, "status": "available", "maxMbps": 30 },
+    { "name": "Pakubeureum", "kecamatan": "Kertajati", "lat": -6.665, "lng": 108.184, "status": "available", "maxMbps": 30 },
+
+    { "name": "Jatitujuh", "kecamatan": "Jatitujuh", "lat": -6.646, "lng": 108.227, "status": "available", "maxMbps": 50 },
+    { "name": "Biyawak", "kecamatan": "Jatitujuh", "lat": -6.635, "lng": 108.238, "status": "available", "maxMbps": 30 },
+    { "name": "Pilangsari", "kecamatan": "Jatitujuh", "lat": -6.657, "lng": 108.216, "status": "available", "maxMbps": 30 },
+    { "name": "Putridalem", "kecamatan": "Jatitujuh", "lat": -6.632, "lng": 108.21, "status": "survey", "eta": "Q3 2027" },
+
+    { "name": "Maja", "kecamatan": "Maja", "lat": -6.878, "lng": 108.288, "status": "available", "maxMbps": 50 },
+    { "name": "Cengal", "kecamatan": "Maja", "lat": -6.888, "lng": 108.275, "status": "available", "maxMbps": 30 },
+    { "name": "Cicalung", "kecamatan": "Maja", "lat": -6.865, "lng": 108.3, "status": "available", "maxMbps": 30 },
+    { "name": "Wanahayu", "kecamatan": "Maja", "lat": -6.892, "lng": 108.302, "status": "survey", "eta": "Q4 2027" },
+
+    { "name": "Rajagaluh", "kecamatan": "Rajagaluh", "lat": -6.838, "lng": 108.34, "status": "available", "maxMbps": 50 },
+    { "name": "Cipinang", "kecamatan": "Rajagaluh", "lat": -6.829, "lng": 108.352, "status": "available", "maxMbps": 30 },
+    { "name": "Singawada", "kecamatan": "Rajagaluh", "lat": -6.846, "lng": 108.33, "status": "available", "maxMbps": 30 },
+    { "name": "Sadomas", "kecamatan": "Rajagaluh", "lat": -6.854, "lng": 108.347, "status": "survey", "eta": "Q4 2027" },
+
+    { "name": "Talaga", "kecamatan": "Talaga", "lat": -6.986, "lng": 108.316, "status": "available", "maxMbps": 50 },
+    { "name": "Cibeureum", "kecamatan": "Talaga", "lat": -6.975, "lng": 108.305, "status": "available", "maxMbps": 30 },
+    { "name": "Cikadongdong", "kecamatan": "Talaga", "lat": -6.997, "lng": 108.326, "status": "survey", "eta": "Q1 2028" },
+    { "name": "Jatipamor", "kecamatan": "Talaga", "lat": -6.966, "lng": 108.329, "status": "available", "maxMbps": 30 },
+
+    { "name": "Bantarujeg", "kecamatan": "Bantarujeg", "lat": -6.941, "lng": 108.225, "status": "available", "maxMbps": 50 },
+    { "name": "Babakansari", "kecamatan": "Bantarujeg", "lat": -6.933, "lng": 108.238, "status": "available", "maxMbps": 30 },
+    { "name": "Cikidang", "kecamatan": "Bantarujeg", "lat": -6.952, "lng": 108.214, "status": "available", "maxMbps": 30 },
+    { "name": "Gununglarang", "kecamatan": "Bantarujeg", "lat": -6.928, "lng": 108.211, "status": "survey", "eta": "Q4 2027" },
+
+    { "name": "Cikijing", "kecamatan": "Cikijing", "lat": -7.026, "lng": 108.295, "status": "available", "maxMbps": 50 },
+    { "name": "Banjaransari", "kecamatan": "Cikijing", "lat": -7.015, "lng": 108.286, "status": "available", "maxMbps": 30 },
+    { "name": "Cidulang", "kecamatan": "Cikijing", "lat": -7.038, "lng": 108.301, "status": "survey", "eta": "Q2 2028" },
+    { "name": "Jagasari", "kecamatan": "Cikijing", "lat": -7.008, "lng": 108.31, "status": "survey", "eta": "Q2 2028" },
+
+    { "name": "Sindang", "kecamatan": "Sindang", "lat": -6.815, "lng": 108.29, "status": "available", "maxMbps": 30 },
+    { "name": "Pasirayu", "kecamatan": "Sindang", "lat": -6.805, "lng": 108.298, "status": "available", "maxMbps": 30 },
+    { "name": "Gunungkuning", "kecamatan": "Sindang", "lat": -6.825, "lng": 108.283, "status": "available", "maxMbps": 30 },
+    { "name": "Bayureja", "kecamatan": "Sindang", "lat": -6.795, "lng": 108.278, "status": "survey", "eta": "Q4 2027" },
+
+    { "name": "Malausma", "kecamatan": "Malausma", "lat": -6.991, "lng": 108.252, "status": "survey", "eta": "Q3 2027" },
+    { "name": "Lebakwangi", "kecamatan": "Malausma", "lat": -7.003, "lng": 108.241, "status": "planned", "eta": "2028" },
+    { "name": "Argapura", "kecamatan": "Argapura", "lat": -6.882, "lng": 108.35, "status": "survey", "eta": "Q2 2028" },
+    { "name": "Sukasari", "kecamatan": "Argapura", "lat": -6.895, "lng": 108.338, "status": "planned", "eta": "2028" },
+
+    { "name": "Sumberjaya", "kecamatan": "Sumberjaya", "lat": -6.703, "lng": 108.3, "status": "available", "maxMbps": 30 },
+    { "name": "Bongas", "kecamatan": "Sumberjaya", "lat": -6.71, "lng": 108.312, "status": "available", "maxMbps": 30 },
+    { "name": "Cidenok", "kecamatan": "Sumberjaya", "lat": -6.694, "lng": 108.289, "status": "survey", "eta": "Q3 2027" },
+
+    { "name": "Cingambul", "kecamatan": "Cingambul", "lat": -7.001, "lng": 108.331, "status": "planned", "eta": "2028" }
+  ]
+}

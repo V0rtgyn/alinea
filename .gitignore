@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.ct-credentials
+alinea-tunnel.json
+data/leads.jsonl
+data/*.log
+*.log
+/tmp/
+.DS_Store

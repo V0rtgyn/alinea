@@ -1,0 +1,15 @@
+{
+  "name": "alinea-network",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Website interaktif Alinea Network — ISP Majalengka. Dukungan PT. Sinergi Multidata Utama.",
+  "scripts": {
+    "start": "bun server.js",
+    "dev": "bun --watch server.js"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "qrcode": "^1.5.4"
+  }
+}
