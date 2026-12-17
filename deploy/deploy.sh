@@ -14,6 +14,7 @@ REMOTE_DIR="${REMOTE_DIR:-/opt/alinea}"
 SERVICE="${SERVICE:-alinea-web}"
 ENV_FILE=""
 RESTART_ONLY=0
+CF_ZONE_ID="${CF_ZONE_ID:-d51afea7a2cceaafea93d23dae8c4a37}"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -59,5 +60,20 @@ fi
 
 echo "[6/6] restart service"
 "${SSH[@]}" "pct exec $CTID -- systemctl daemon-reload; pct exec $CTID -- systemctl enable --now $SERVICE; sleep 1; pct exec $CTID -- systemctl restart $SERVICE; sleep 1; pct exec $CTID -- systemctl is-active $SERVICE"
+
+# Purge cache Cloudflare agar aset terbaru langsung aktif (opsional).
+CF_TOKEN="${CLOUDFLARE_API_TOKEN:-}"
+if [[ -z "$CF_TOKEN" && -r /root/tristanhosting/.env.local ]]; then
+  CF_TOKEN="$(grep -m1 '^CLOUDFLARE_API_TOKEN=' /root/tristanhosting/.env.local | cut -d= -f2-)"
+fi
+if [[ -n "$CF_TOKEN" ]]; then
+  echo "[7/7] purge cache Cloudflare"
+  curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
+    -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' \
+    -d '{"files":["https://alineanetwork.id/","https://alineanetwork.id/index.html","https://alineanetwork.id/assets/app.js","https://alineanetwork.id/assets/styles.css"]}' \
+    | grep -q '"success":true' && echo "  cache dipurge" || echo "  purge cache dilewati/gagal"
+else
+  echo "[7/7] purge cache Cloudflare dilewati (token tidak tersedia)"
+fi
 
 echo "Selesai. Uji: pct exec $CTID -- curl -s http://127.0.0.1:3000/api/health"
