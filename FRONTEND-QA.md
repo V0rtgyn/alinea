@@ -94,3 +94,15 @@ Diuji ulang pada situs produksi via Chrome DevTools Protocol (`Emulation.setDevi
 - Tab dashboard memakai `overflow-x: auto` sebagai cadangan bila label bertambah panjang.
 
 **Catatan**: screenshot tersimpan di `/tmp/shots/` (mob-hero, mob-paket, mob-coverage, mob-pelanggan, mob-menu, mob-dash-ringkasan, live-mobile). Marque dan atribusi peta tetap memakai teks < 12 px karena dekoratif.
+
+## 7. Posisi ikon hamburger (mobile)
+
+Ditemukan: `.nav-actions` tidak punya `margin-left: auto`, sehingga saat `.nav` disembunyikan (≤1080 px) tombol hamburger menempel di samping logo, bukan di kanan header. Pada 390 px tombol berada di `x=198` (jarak kanan **148 px**); pada 620 px jarak kanan **378 px**.
+
+Perbaikan: `@media (max-width: 1080px) { .nav-actions { margin-left: auto; } }`.
+
+Hasil setelah perbaikan (diukur di produksi):
+- 320–1080 px: tombol menempel kanan dengan jarak **14 px** (20 px pada ≥1000 px), ukuran **44×44** (≤620 px) / 42×42.
+- Selisih pusat vertikal tombol vs header hanya **0,5 px**.
+- Tiga garis ikon berada tepat di tengah tombol (13 px kiri/kanan, 18 px lebar).
+- Menu terbuka pada `y=64` (tepi bawah header 65 px), `x=20–370` (inset 20 px), `aria-expanded` berubah `true/false`.

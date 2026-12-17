@@ -749,6 +749,8 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
 /* ---------- responsive ---------- */
 @media (max-width: 1080px) {
   .nav { display: none; }
+  /* saat menu utama disembunyikan, tombol hamburger didorong ke kanan */
+  .nav-actions { margin-left: auto; }
   .nav.is-open {
     display: flex; position: absolute; top: 76px; left: 20px; right: 20px; flex-direction: column;
     background: rgba(7, 12, 22, 0.98); border: 1px solid var(--line); border-radius: 16px;
