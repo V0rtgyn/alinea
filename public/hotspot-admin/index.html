@@ -16,15 +16,18 @@
     <img class="login-logo" src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network">
     <p class="kicker">Admin hotspot</p>
     <h1>Kelola <span class="grad">voucher</span>.</h1>
-    <p class="login-sub">Masuk dengan token admin untuk mengelola stok, impor kode, dan memantau pesanan.</p>
-    <form id="login-form" autocomplete="off">
-      <label for="login-token">Token admin</label>
-      <input id="login-token" name="token" type="password" required minlength="8"
-             placeholder="HOTSPOT_ADMIN_TOKEN" autocomplete="current-password">
+    <p class="login-sub">Masuk dengan akun admin untuk mengelola stok, impor kode, dan memantau pesanan.</p>
+    <form id="login-form" autocomplete="on">
+      <label for="login-user">Username</label>
+      <input id="login-user" name="username" type="text" required autocomplete="username"
+             placeholder="admin" spellcheck="false" autocapitalize="none">
+      <label for="login-pass">Password</label>
+      <input id="login-pass" name="password" type="password" required autocomplete="current-password"
+             placeholder="Password admin">
       <button class="btn btn-primary" type="submit" id="login-submit">Masuk</button>
       <p class="login-error" id="login-error" role="alert" hidden></p>
     </form>
-    <p class="login-foot">Sesi berlaku 12 jam. Token tidak disimpan di browser.</p>
+    <p class="login-foot">Sesi berlaku 12 jam. Kredensial tidak disimpan di browser.</p>
   </div>
 </section>
 

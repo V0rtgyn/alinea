@@ -52,7 +52,8 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
   aktif, kuota, dan autentikasi RADIUS).
 - Dashboard voucher di `voucher.alineanetwork.id` (juga `/hotspot-admin/`):
   stok per paket, impor massal/tambah kode, filter & hapus voucher belum terjual,
-  ekspor CSV, dan pemantauan order. Login memakai `HOTSPOT_ADMIN_TOKEN`.
+  ekspor CSV, dan pemantauan order. Login memakai akun admin
+  (`HOTSPOT_ADMIN_USER` + `HOTSPOT_ADMIN_PASSWORD`).
   Panduan lengkap: `HOTSPOT.md`.
 
 ### Area pelanggan (RLRadius)

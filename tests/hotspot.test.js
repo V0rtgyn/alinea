@@ -10,6 +10,8 @@ process.env.HOTSPOT_DATA_DIR = TMP;
 process.env.HOTSPOT_ENABLED = 'true';
 process.env.HOTSPOT_PUBLIC_URL = 'https://hotspot.test';
 process.env.HOTSPOT_ADMIN_TOKEN = 'test-admin-token';
+process.env.HOTSPOT_ADMIN_USER = 'admin';
+process.env.HOTSPOT_ADMIN_PASSWORD = 'rahasia-dashboard-uji';
 process.env.TRISTANPAY_MODE = 'mock';
 process.env.TRISTANPAY_API_KEY = 'tp_test_dummy';
 process.env.TRISTANPAY_WEBHOOK_SECRET = 'test-webhook-secret';
@@ -567,4 +569,32 @@ test('ekspor CSV memuat header dan kode voucher', async () => {
   const lines = String(csv.data).trim().split('\n');
   expect(lines[0]).toBe('code,profile,status,batch,price,order_id,imported_at,sold_at');
   expect(lines.length).toBeGreaterThan(1);
+});
+
+test('login dashboard memakai username dan password', async () => {
+  const wrongUser = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { username: 'operator', password: 'rahasia-dashboard-uji' },
+  });
+  expect(wrongUser.res.status).toBe(401);
+
+  const wrongPass = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { username: 'admin', password: 'salah' },
+  });
+  expect(wrongPass.res.status).toBe(401);
+
+  const ok = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { username: 'Admin', password: 'rahasia-dashboard-uji' },
+  });
+  expect(ok.res.status).toBe(200);
+  const cookie = cookieFrom(ok.res);
+
+  const session = await callApi('/api/hotspot/admin/session', { headers: { cookie } });
+  expect(session.data.authenticated).toBe(true);
+  expect(session.data.passwordLogin).toBe(true);
+
+  const overview = await callApi('/api/hotspot/admin/overview', { headers: { cookie } });
+  expect(overview.res.status).toBe(200);
 });

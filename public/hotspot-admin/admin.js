@@ -74,9 +74,10 @@
     } else {
       err.hidden = true;
     }
-    const input = $('login-token');
-    input.value = '';
-    input.focus();
+    $('login-pass').value = '';
+    const user = $('login-user');
+    if (!user.value) user.value = 'admin';
+    user.focus();
   }
 
   function showApp() {
@@ -132,7 +133,10 @@
     try {
       await api('/api/hotspot/admin/login', {
         method: 'POST',
-        body: { token: $('login-token').value.trim() },
+        body: {
+          username: $('login-user').value.trim(),
+          password: $('login-pass').value,
+        },
       });
       showApp();
       await loadAll();

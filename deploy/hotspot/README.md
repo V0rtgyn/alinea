@@ -58,7 +58,9 @@ Isi `.env` di server (lihat `.env.example`), minimal:
 ```dotenv
 HOTSPOT_ENABLED=true
 HOTSPOT_PUBLIC_URL=https://alineanetwork.id
-HOTSPOT_ADMIN_TOKEN=<token acak min. 24 karakter>
+HOTSPOT_ADMIN_USER=admin
+HOTSPOT_ADMIN_PASSWORD=<password acak min. 12 karakter>
+# HOTSPOT_ADMIN_TOKEN=<token opsional untuk API/otomasi>
 HOTSPOT_ALLOWED_ORIGINS=*
 TRISTANPAY_MODE=sandbox
 TRISTANPAY_API_KEY=tp_test_...
@@ -79,7 +81,8 @@ systemctl status alinea-web --no-pager
 
 Voucher dibuat di RLRadius, diekspor ke CSV/Excel, lalu diimpor. Cara termudah
 lewat dashboard `https://voucher.alineanetwork.id` (login dengan
-`HOTSPOT_ADMIN_TOKEN`) → **Impor massal** → tempel daftar kode → pilih profil.
+`HOTSPOT_ADMIN_USER` + `HOTSPOT_ADMIN_PASSWORD`) → **Impor massal** → tempel
+daftar kode → pilih profil.
 
 Alternatif CLI di server:
 

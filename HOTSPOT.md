@@ -97,7 +97,8 @@ PENDING -> FAILED
 ### 2.4 Dashboard voucher
 
 Operator membuka `https://voucher.alineanetwork.id`, login dengan
-`HOTSPOT_ADMIN_TOKEN`, lalu dapat:
+akun admin (`HOTSPOT_ADMIN_USER` + `HOTSPOT_ADMIN_PASSWORD`) atau token,
+lalu dapat:
 
 - melihat stok per paket dan sisa set yang bisa dijual;
 - mengimpor kode (tempel teks/CSV atau unggah via API), menambah satu kode,
@@ -208,7 +209,9 @@ Diambil dari `.env.example`. Nilai rahasia hanya di server.
 | `HOTSPOT_BRAND_NAME` | `Alinea Hotspot` | Nama pada halaman |
 | `HOTSPOT_BRAND_TAGLINE` | `Internet cepat, bayar pakai QRIS.` | Tagline |
 | `HOTSPOT_PUBLIC_URL` | `https://alineanetwork.id` | Basis URL publik; dipakai callback/return URL dan default build |
-| `HOTSPOT_ADMIN_TOKEN` | kosong | Bearer token admin + login dashboard. Kosong = endpoint admin 404 |
+| `HOTSPOT_ADMIN_USER` | `admin` | Username login dashboard |
+| `HOTSPOT_ADMIN_PASSWORD` | kosong | Password login dashboard (min. 12 karakter acak) |
+| `HOTSPOT_ADMIN_TOKEN` | kosong | Bearer token untuk API/otomasi dan login cadangan |
 | `HOTSPOT_ADMIN_HOST` | `voucher.alineanetwork.id` | Host yang menyajikan dashboard voucher di `/` |
 | `HOTSPOT_ORDER_TTL_MIN` | `30` | Masa berlaku pembayaran (menit) |
 | `HOTSPOT_ALLOWED_ORIGINS` | `*` | Origin yang boleh memanggil API, pisahkan koma |
@@ -225,7 +228,10 @@ Catatan:
 
 - `HOTSPOT_PUBLIC_URL` tanpa trailing slash.
 - `DATA_DIR` default `./data`; pool berada di `data/hotspot/`.
-- Ganti `HOTSPOT_ADMIN_TOKEN` dengan string acak minimal 24 karakter, misalnya
+- Wajib isi salah satu: `HOTSPOT_ADMIN_PASSWORD` (login dashboard) atau
+  `HOTSPOT_ADMIN_TOKEN` (API). Bila keduanya kosong, seluruh endpoint admin
+  mengembalikan `404`.
+- Buat password acak, misalnya `openssl rand -hex 12`; token opsional
   `openssl rand -hex 24`.
 - Dashboard juga bisa dibuka di `https://<domain-utama>/hotspot-admin/` untuk
   masa transisi DNS; produksi sebaiknya memakai `HOTSPOT_ADMIN_HOST`.
@@ -413,16 +419,18 @@ Dashboard statis ada di `public/hotspot-admin/`, disajikan di host
 `HOTSPOT_ADMIN_HOST` (default `voucher.alineanetwork.id`) dan tetap tersedia di
 `/hotspot-admin/` pada domain utama.
 
-Login memakai `HOTSPOT_ADMIN_TOKEN`. Setelah berhasil, server mengirim cookie
-`alinea_hs_admin` (HttpOnly, SameSite=Strict, 12 jam) yang ditandatangani HMAC
-dengan `SESSION_SECRET` (fallback: token admin). Rotasi token admin otomatis
-membatalkan semua sesi dashboard.
+Login memakai **username + password** (`HOTSPOT_ADMIN_USER`,
+`HOTSPOT_ADMIN_PASSWORD`). Untuk kompatibilitas API/otomasi, body boleh berisi
+`{"token":"..."}` yang dicocokkan dengan `HOTSPOT_ADMIN_TOKEN`. Setelah berhasil,
+server mengirim cookie `alinea_hs_admin` (HttpOnly, SameSite=Strict, 12 jam)
+yang ditandatangani HMAC dengan `SESSION_SECRET` (fallback: token/password
+admin). Rotasi kredensial otomatis membatalkan semua sesi dashboard.
 
 | Endpoint | Keterangan |
 |---|---|
-| `POST /api/hotspot/admin/login` | Body `{"token":"..."}`; `200` + `Set-Cookie`, `401` bila salah |
+| `POST /api/hotspot/admin/login` | Body `{"username":"admin","password":"..."}` atau `{"token":"..."}`; `200` + `Set-Cookie`, `401` bila salah |
 | `POST /api/hotspot/admin/logout` | Hapus cookie sesi |
-| `GET /api/hotspot/admin/session` | `{"ok":true,"authenticated":true,"mode":"cookie"}` |
+| `GET /api/hotspot/admin/session` | `{"ok":true,"authenticated":true,"mode":"cookie","passwordLogin":true}` |
 
 Bearer token tetap diterima untuk seluruh endpoint admin (curl/otomasi).
 Mutasi berbasis cookie wajib same-origin (`Origin` harus cocok dengan host).
@@ -760,7 +768,7 @@ berkas `.rsc`.
 - Halaman login hotspot umumnya HTTP. Kode voucher dapat terlihat di jaringan
   lokal; ini risiko bawaan hotspot. Aktifkan HTTPS hotspot bila router
   mendukung dan perangkat pengguna kompatibel.
-- Jangan menaruh token admin atau kredensial apa pun di halaman.
+- Jangan menaruh kredensial admin (username/password/token) di halaman mana pun.
 - API publik memakai HTTPS.
 
 ---
@@ -776,7 +784,7 @@ berkas `.rsc`.
 | Order ID | `HS-<waktu base36>-<4 hex>`; status publik hanya per ID |
 | Kode voucher | Tidak pernah masuk payload config/stock publik; hanya pada order terkait |
 | Admin | Bearer token, perbandingan timing-safe, 404 bila token kosong |
-| Dashboard | Cookie HttpOnly + SameSite=Strict bertanda tangan HMAC; login rate-limited; mutasi wajib same-origin; token tidak disimpan di browser |
+| Dashboard | Username+password (atau token) → cookie HttpOnly + SameSite=Strict bertanda tangan HMAC; login rate-limited; mutasi wajib same-origin; kredensial tidak disimpan di browser |
 | Rate limit | Config 120/menit; order 8/10 menit + 60/jam; status 180/menit; login admin 12/menit |
 | CORS | Default `*`; dapat dibatasi via `HOTSPOT_ALLOWED_ORIGINS` |
 | QR proxy | URL hanya dari `order.qrUrl`, hanya http(s), `image/*`, maks 4 MiB, timeout 10 detik |
