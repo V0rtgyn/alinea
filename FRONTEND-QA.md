@@ -75,3 +75,22 @@ Dashboard pelanggan diuji dengan API mock (tanpa memakai kredensial RLRadius asl
 - Request eksternal yang tersisa hanya tile OpenStreetMap dan iframe Google Maps (diizinkan CSP). Tidak ada script/style dari CDN.
 - Leaflet disajikan versi unminified (147 KB); bisa diminifikasi nanti bila ingin menghemat transfer.
 - Data uji form ditulis ke `DATA_DIR=/tmp/alinea-data`, bukan ke `data/`. `data/coverage.json` tidak diubah.
+
+## 6. Audit mobile lanjutan (390 / 360 / 320 / 414 px)
+
+Diuji ulang pada situs produksi via Chrome DevTools Protocol (`Emulation.setDeviceMetricsOverride`, touch aktif).
+
+**Hasil ukur**
+- Tidak ada overflow horizontal halaman: `scrollWidth == innerWidth` di 320, 360, 390, 414, dan 768 px.
+- Elemen lebar yang keluar layar hanya dekoratif (orb hero, marquee, orbit, ribbon “Paling Diminati”) dan sudah terpotong oleh `overflow: hidden`.
+- Login pelanggan kini tampil **lebih dulu** di mobile (form 601 px), info portal (297 px) di bawahnya.
+- Tab dashboard pas 328 px tanpa scroll, tinggi **44 px**; input login & pencarian 49 px; tombol utama 46 px.
+
+**Perbaikan yang diterapkan**
+- Header mobile diringkas 76 → **64 px**; logo 156 px; tombol hamburger 44 px.
+- Line-height H1 1.08 agar descender tidak terpotong.
+- Teks mikro (label jaringan, badge area, meta coverage, hint, footer, panel dashboard) dinaikkan ke **~12 px** di mobile.
+- Target sentuh: tab paket, `.btn-sm`, ikon, link footer/kontak, dan kontrol zoom peta diperbesar (38–44 px).
+- Tab dashboard memakai `overflow-x: auto` sebagai cadangan bila label bertambah panjang.
+
+**Catatan**: screenshot tersimpan di `/tmp/shots/` (mob-hero, mob-paket, mob-coverage, mob-pelanggan, mob-menu, mob-dash-ringkasan, live-mobile). Marque dan atribusi peta tetap memakai teks < 12 px karena dekoratif.
