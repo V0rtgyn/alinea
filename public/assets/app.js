@@ -256,14 +256,14 @@ const PACKAGES = {
     {
       name: 'Biz Start',
       speed: 30,
-      price: 450000,
+      price: null,
       desc: 'Untuk UMKM, kafe, dan toko yang butuh koneksi stabil untuk operasional.',
       features: ['Unlimited tanpa FUP', 'IP dinamis', 'SLA 99,5%', 'Support prioritas'],
     },
     {
       name: 'Biz Pro',
       speed: 50,
-      price: 650000,
+      price: null,
       popular: true,
       desc: 'Kantor kecil dan sekolah. Mendukung banyak pengguna dan cloud aplikasi.',
       features: ['Unlimited tanpa FUP', 'IP publik statis (opsional)', 'SLA 99,5%', 'Monitoring perangkat'],
@@ -271,7 +271,7 @@ const PACKAGES = {
     {
       name: 'Biz Max',
       speed: 100,
-      price: 1100000,
+      price: null,
       desc: 'Untuk bisnis dengan kebutuhan bandwidth tinggi dan operasional 24 jam.',
       features: ['Unlimited tanpa FUP', 'IP publik statis', 'SLA 99,7%', 'Priority NOC'],
     },

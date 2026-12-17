@@ -23,13 +23,13 @@ Tanggal: 17 Desember 2026 · Domain: `https://alineanetwork.id`
 
 ### LocalBusiness
 - Nama: Alinea Network · `alternateName` Alinea_Network
-- Telepon: `+6282249337310` · harga: `Rp125.000 – Rp1.100.000`
+- Telepon: `+6282249337310` · harga: `Mulai Rp125.000` (paket bisnis/enterprise: penawaran khusus)
 - Alamat lengkap Cicurug, Majalengka 45412 + koordinat `-6.847096, 108.2318731`
 - Jam buka: Sen–Jum 09.00–17.00, Sab 09.00–15.30 (sesuai Google Maps)
 - `hasMap` + `sameAs`: tautan Google Maps
 - `parentOrganization`: PT. Sinergi Multidata Utama
 - `areaServed`: Kab. Majalengka, Kec. Majalengka, Jatiwangi, Kadipaten, Cikijing, Sumberjaya
-- `hasOfferCatalog`: 7 paket (Home Eco 125.000 → Biz Max 1.100.000)
+- `hasOfferCatalog`: 7 paket — Home Eco–Lite dengan harga tetap, Bisnis/Enterprise tanpa harga publik (hubungi kami)
 
 ### FAQPage
 6 pertanyaan disalin persis dari bagian FAQ yang terlihat: pemasangan, FUP, cek coverage, login pelanggan, pembayaran, paket bisnis.
