@@ -67,6 +67,17 @@ grep -q '"status":"available"' /tmp/alinea-check.json && echo "  ok   cek titik 
 code=$(curl -sS -o /tmp/alinea-lg.json -w '%{http_code}' "$BASE/api/looking-glass")
 check "GET /api/looking-glass" 200 "$code"
 grep -q '"available"' /tmp/alinea-lg.json && echo "  ok   looking glass payload" || { echo "  FAIL looking glass payload"; fail=$((fail+1)); }
+if python3 - <<'PY'
+import json
+d = json.load(open('/tmp/alinea-lg.json'))
+names = {x.get('name') for x in d.get('internet', [])}
+wanted = {'Google', 'YouTube', 'WhatsApp', 'Instagram', 'TikTok', 'Shopee', 'Tokopedia', 'Netflix', 'Discord'}
+ok = len(names) >= 10 and wanted <= names
+ok = ok and all(isinstance(x.get('latencyMs'), (int, float)) or x.get('latencyMs') is None for x in d.get('internet', []))
+raise SystemExit(0 if ok else 1)
+PY
+then echo "  ok   uplink layanan populer"; pass=$((pass+1)); else echo "  FAIL uplink layanan populer"; fail=$((fail+1)); fi
+grep -Eq '"(10|192\.168)\.[0-9]+\.[0-9]+\.' /tmp/alinea-lg.json && { echo "  FAIL IP internal bocor"; fail=$((fail+1)); } || echo "  ok   tanpa IP internal"
 grep -q '"sessions"\|"onu"' /tmp/alinea-lg.json && { echo "  FAIL data privat tidak boleh ada"; fail=$((fail+1)); } || echo "  ok   tanpa data privat"
 
 for page in syarat-langganan kebijakan-privasi kebijakan-penggunaan-wajar; do

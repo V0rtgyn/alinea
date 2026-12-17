@@ -35,12 +35,96 @@
     {
       "id": "google-dns",
       "name": "Google DNS",
+      "role": "DNS publik",
+      "probe": "ping",
       "instance": "8.8.8.8"
     },
     {
-      "id": "cloudflare",
-      "name": "Cloudflare",
+      "id": "cloudflare-dns",
+      "name": "Cloudflare DNS",
+      "role": "DNS publik",
+      "probe": "ping",
       "instance": "1.1.1.1"
+    },
+    {
+      "id": "google",
+      "name": "Google",
+      "role": "Mesin pencari",
+      "probe": "tcp",
+      "host": "google.com",
+      "port": 443
+    },
+    {
+      "id": "youtube",
+      "name": "YouTube",
+      "role": "Video",
+      "probe": "tcp",
+      "host": "youtube.com",
+      "port": 443
+    },
+    {
+      "id": "whatsapp",
+      "name": "WhatsApp",
+      "role": "Pesan",
+      "probe": "tcp",
+      "host": "whatsapp.com",
+      "port": 443
+    },
+    {
+      "id": "instagram",
+      "name": "Instagram",
+      "role": "Media sosial",
+      "probe": "tcp",
+      "host": "instagram.com",
+      "port": 443
+    },
+    {
+      "id": "tiktok",
+      "name": "TikTok",
+      "role": "Media sosial",
+      "probe": "tcp",
+      "host": "tiktok.com",
+      "port": 443
+    },
+    {
+      "id": "facebook",
+      "name": "Facebook",
+      "role": "Media sosial",
+      "probe": "tcp",
+      "host": "facebook.com",
+      "port": 443
+    },
+    {
+      "id": "shopee",
+      "name": "Shopee",
+      "role": "Belanja online",
+      "probe": "tcp",
+      "host": "shopee.co.id",
+      "port": 443
+    },
+    {
+      "id": "tokopedia",
+      "name": "Tokopedia",
+      "role": "Belanja online",
+      "probe": "tcp",
+      "host": "tokopedia.com",
+      "port": 443
+    },
+    {
+      "id": "netflix",
+      "name": "Netflix",
+      "role": "Streaming film",
+      "probe": "tcp",
+      "host": "netflix.com",
+      "port": 443
+    },
+    {
+      "id": "discord",
+      "name": "Discord",
+      "role": "Komunitas & chat",
+      "probe": "tcp",
+      "host": "discord.com",
+      "port": 443
     }
   ]
 }
