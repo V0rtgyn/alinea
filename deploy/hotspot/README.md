@@ -1,0 +1,118 @@
+# Deploy Halaman Hotspot MikroTik
+
+Panduan singkat untuk operator: memasang halaman login voucher di router
+MikroTik dan menghubungkannya ke server Alinea (`https://alineanetwork.id`).
+Detail teknis ada di [`HOTSPOT.md`](../../HOTSPOT.md).
+
+## 1. Prasyarat
+
+- Hotspot MikroTik sudah berjalan dan autentikasi memakai RADIUS **RLRadius**.
+- Voucher/profile hotspot sudah dibuat di RLRadius (misalnya `1JAM`, `3HARI`,
+  `1HARI`, `7HARI`). Nama profile harus sama dengan yang dipakai di pool lokal.
+- Server Alinea aktif, `HOTSPOT_ENABLED=true`, dan dapat diakses publik.
+- `HOTSPOT_PUBLIC_URL` di server sama dengan alamat API yang dipakai halaman.
+
+## 2. Build halaman login
+
+Dari root repository:
+
+```bash
+bun scripts/build-hotspot.js --api-base https://alineanetwork.id
+```
+
+Hasil: `deploy/hotspot/login.html` (sekitar 300 KiB, CSS/JS/logo sudah inline).
+Build ulang setiap kali `public/hotspot/` berubah. Jangan edit `login.html`
+secara manual.
+
+## 3. Unggah ke router
+
+1. Backup halaman lama lebih dulu. Lewat WinBox: **Files**, klik kanan
+   `hotspot/login.html` → **Download** (atau salin ke `login.html.bak`).
+2. Cek direktori HTML hotspot:
+   `/ip hotspot profile print detail` → lihat `html-directory`
+   (umumnya `hotspot`).
+3. Upload `deploy/hotspot/login.html` ke router:
+   - WinBox: drag & drop ke **Files** → folder `hotspot`, atau
+   - SCP/FTP:
+     ```bash
+     scp deploy/hotspot/login.html admin@192.168.88.1:hotspot/login.html
+     ```
+4. Pastikan nama berkas tepat `login.html` dan menggantikan berkas lama.
+
+## 4. Terapkan walled garden
+
+Upload `deploy/hotspot/walled-garden.rsc` ke router, lalu:
+
+```routeros
+/import file-name=walled-garden.rsc
+```
+
+Entry ini mengizinkan `alineanetwork.id` (dan `www`) sebelum login. DNS static
+tidak diperlukan. Bila mengimpor ulang, hapus entry lama terlebih dahulu
+(perintahnya ada di komentar berkas).
+
+## 5. Konfigurasi server
+
+Isi `.env` di server (lihat `.env.example`), minimal:
+
+```dotenv
+HOTSPOT_ENABLED=true
+HOTSPOT_PUBLIC_URL=https://alineanetwork.id
+HOTSPOT_ADMIN_TOKEN=<token acak min. 24 karakter>
+HOTSPOT_ALLOWED_ORIGINS=*
+TRISTANPAY_MODE=sandbox
+TRISTANPAY_API_KEY=tp_test_...
+TRISTANPAY_WEBHOOK_SECRET=...
+```
+
+Untuk halaman yang dilayani router, `HOTSPOT_ALLOWED_ORIGINS=*` paling aman.
+Bila dibatasi, sertakan origin router (misalnya `http://10.5.50.1`).
+
+Restart layanan:
+
+```bash
+systemctl restart alinea-web
+systemctl status alinea-web --no-pager
+```
+
+## 6. Impor voucher
+
+Voucher dibuat di RLRadius, diekspor ke CSV/Excel, lalu diimpor:
+
+```bash
+bun scripts/import-vouchers.js vouchers.csv --batch rlradius-2026-12
+```
+
+Catatan: paket bisa berupa bundel (`quantity`). Untuk paket `1 Jam × 5`, satu
+order membutuhkan 5 voucher `1JAM`; stok dianggap habis bila voucher tersisa
+kurang dari jumlah tersebut.
+
+Cek stok:
+
+```bash
+curl -s -H "Authorization: Bearer $HOTSPOT_ADMIN_TOKEN" \
+  https://alineanetwork.id/api/hotspot/stock
+```
+
+## 7. Uji
+
+- Buka `http://<ip-router>/login` dari perangkat yang belum terautentikasi.
+  Halaman harus tampil lengkap (CSS, logo, daftar paket).
+- Cek API: `curl -s https://alineanetwork.id/api/hotspot/health`.
+- Login dengan satu kode voucher percobaan.
+- Beli voucher memakai `TRISTANPAY_MODE=mock` atau sandbox, lalu pastikan kode
+  muncul setelah pembayaran dan bisa dipakai login.
+- Uji dari jaringan luar hotspot: halaman menampilkan mode pratinjau dan
+  pembelian tetap berjalan.
+
+## 8. Troubleshooting
+
+| Gejala | Penyebab umum | Tindakan |
+|---|---|---|
+| QR tidak muncul | Payload `qr_string` kosong atau pustaka QR tidak termuat | Pastikan `login.html` hasil build terbaru (QRCode di-inline). Payload datang dari `qris_content` TristanPay |
+| Error CORS / "Tidak dapat menghubungi server" | Origin router tidak diizinkan | Set `HOTSPOT_ALLOWED_ORIGINS=*` atau tambahkan origin router |
+| Halaman redirect loop | `login.html` lama masih terpasang, atau form action salah | Pastikan `login.html` hasil build terpasang; cek `action="$(link-login-only)"` |
+| Voucher ditolak | Kode salah huruf besar/kecil, profile beda, atau user belum ada di RLRadius | Kode dinormalkan ke huruf besar; samakan nama profile; pastikan user hotspot ada di RLRadius |
+| Stok habis | Pool lokal kosong atau kurang dari jumlah bundel | Pembelian baru ditolak sampai stok cukup diimpor. Order yang telanjur `PAID` tanpa kode terisi otomatis saat impor |
+| Halaman tampil tanpa gaya | `login.html` tidak lengkap atau CSP router | Build ulang dan upload ulang; jangan memisahkan CSS/JS |
+| Pembayaran tidak terkonfirmasi | Webhook URL salah atau signature gagal | Pastikan callback `https://alineanetwork.id/api/hotspot/payment/callback` dan webhook secret benar. Cek `GET /api/hotspot/health` (`payment.webhookConfigured`) |

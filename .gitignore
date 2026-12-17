@@ -5,6 +5,7 @@ node_modules/
 .ct-credentials
 alinea-tunnel.json
 data/leads.jsonl
+data/hotspot/
 data/*.log
 *.log
 /tmp/

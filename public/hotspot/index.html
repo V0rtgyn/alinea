@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Alinea Hotspot — Masuk dengan voucher atau beli QRIS</title>
+  <meta name="description" content="Masuk ke jaringan hotspot Alinea Network dengan kode voucher, atau beli voucher baru dengan QRIS. Voucher aktif instan, support lokal Majalengka.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#05070d">
+  <meta name="color-scheme" content="dark">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./hotspot.css">
+  <script src="/vendor/qrcode.min.js" defer></script>
+  <script src="./hotspot.js" defer></script>
+</head>
+<body class="hs-body">
+  <div class="fx" aria-hidden="true">
+    <div class="fx-grid"></div>
+    <div class="fx-orb fx-orb-a"></div>
+    <div class="fx-orb fx-orb-b"></div>
+    <div class="fx-orb fx-orb-c"></div>
+    <div class="fx-noise"></div>
+  </div>
+
+  <a class="skip" href="#main">Lewati ke konten</a>
+
+  <header class="hs-header">
+    <div class="wrap hs-header-inner">
+      <a class="hs-brand" href="https://alineanetwork.id" aria-label="Alinea Network — situs utama">
+        <img src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network" width="198" height="52">
+      </a>
+      <div class="hs-head-actions">
+        <span class="hotspot-pill"><span class="dot" aria-hidden="true"></span> HOTSPOT</span>
+        <a class="btn btn-ghost hs-wa" data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">
+          <svg aria-hidden="true"><use href="#i-chat"></use></svg>
+          <span>Bantuan WhatsApp</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap preview-wrap">
+    <p class="preview-note" id="preview-note" role="note" hidden>
+      <span class="preview-badge">Mode pratinjau</span>
+      Halaman ini dibuka di luar jaringan hotspot. Login langsung belum aktif, tetapi pembelian voucher tetap bisa dicoba.
+    </p>
+  </div>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="kicker">Alinea Hotspot</p>
+          <h1>Internet cepat.<br><span class="grad">Langsung nyala.</span></h1>
+          <p class="lead">Masukkan kode voucher atau beli baru dengan QRIS. Tanpa antre, tanpa ribet.</p>
+
+          <ul class="trust-chips" aria-label="Keunggulan layanan hotspot">
+            <li><svg aria-hidden="true"><use href="#i-qr"></use></svg> QRIS otomatis</li>
+            <li><svg aria-hidden="true"><use href="#i-bolt"></use></svg> Voucher aktif instan</li>
+            <li><svg aria-hidden="true"><use href="#i-headset"></use></svg> Support lokal</li>
+          </ul>
+
+          <ul class="feature-list">
+            <li>
+              <span class="fl-ico" aria-hidden="true"><svg><use href="#i-wifi"></use></svg></span>
+              <div><strong>Tanpa aplikasi</strong><span>Login langsung dari browser HP atau laptop Anda.</span></div>
+            </li>
+            <li>
+              <span class="fl-ico" aria-hidden="true"><svg><use href="#i-wallet"></use></svg></span>
+              <div><strong>Bayar dari mana saja</strong><span>QRIS bisa dipindai dari m-banking dan e-wallet.</span></div>
+            </li>
+            <li>
+              <span class="fl-ico" aria-hidden="true"><svg><use href="#i-shield"></use></svg></span>
+              <div><strong>Kode tampil otomatis</strong><span>Voucher muncul di halaman ini begitu pembayaran lunas.</span></div>
+            </li>
+          </ul>
+        </div>
+
+        <div class="hero-card">
+          <div class="login-card">
+            <div class="card-topline">
+              <span class="mono">Akses hotspot</span>
+              <span class="safe-tag"><svg aria-hidden="true"><use href="#i-shield"></use></svg> Aman</span>
+            </div>
+            <h2>Masuk dengan voucher</h2>
+            <p class="card-sub">Tempel kode dari kasir atau hasil pembelian QRIS Anda.</p>
+
+            <form id="login-form" class="login-form" method="post" autocomplete="on" novalidate>
+              <div class="field">
+                <label for="voucher-code">Kode voucher</label>
+                <input
+                  id="voucher-code"
+                  name="username"
+                  type="text"
+                  class="voucher-input"
+                  autocapitalize="characters"
+                  autocomplete="one-time-code"
+                  spellcheck="false"
+                  maxlength="32"
+                  required
+                  placeholder="Contoh: A3K7BX9P"
+                >
+              </div>
+
+              <button type="button" class="pw-toggle" id="pw-toggle" aria-expanded="false" aria-controls="pw-field">
+                <span class="pw-toggle-plus" aria-hidden="true"></span>
+                <span id="pw-toggle-label">Pakai password berbeda</span>
+              </button>
+
+              <div class="field pw-field" id="pw-field" hidden>
+                <label for="voucher-password">Password hotspot</label>
+                <div class="pw-input">
+                  <input
+                    id="voucher-password"
+                    type="password"
+                    maxlength="64"
+                    autocomplete="current-password"
+                    placeholder="Password voucher"
+                  >
+                  <button type="button" class="pw-eye" id="pw-eye" aria-label="Tampilkan password" aria-pressed="false">
+                    <svg aria-hidden="true"><use href="#i-eye"></use></svg>
+                  </button>
+                </div>
+                <p class="field-hint">Kosongkan bila voucher Anda tidak memakai password.</p>
+              </div>
+
+              <p class="form-alert" id="login-alert" role="alert" hidden></p>
+
+              <button class="btn btn-primary btn-block" id="login-submit" type="submit">
+                <svg aria-hidden="true"><use href="#i-wifi"></use></svg>
+                Hubungkan
+              </button>
+
+              <input type="hidden" name="dst" id="f-dst" value="">
+              <input type="hidden" name="popup" id="f-popup" value="true">
+              <input type="hidden" name="password" id="f-password" value="">
+            </form>
+
+            <div class="or" aria-hidden="true"><span>atau</span></div>
+
+            <button class="btn btn-soft btn-block" id="btn-buy" type="button">Beli voucher baru</button>
+
+            <p class="tiny card-note">Voucher berlaku sesuai paket. Butuh bantuan? <a data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a>.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="paket">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">Beli voucher</p>
+            <h2>Pilih paket, bayar QRIS, <span class="grad">langsung dapat kode.</span></h2>
+          </div>
+          <p class="section-sub">Pembayaran diverifikasi otomatis. Kode muncul di halaman ini setelah lunas.</p>
+        </div>
+
+        <div class="pkg-grid" id="package-grid" aria-live="polite" aria-busy="true">
+          <article class="pkg-card is-skeleton" aria-hidden="true"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-btn"></span></article>
+          <article class="pkg-card is-skeleton" aria-hidden="true"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-btn"></span></article>
+          <article class="pkg-card is-skeleton" aria-hidden="true"><span class="sk sk-sm"></span><span class="sk sk-lg"></span><span class="sk sk-line"></span><span class="sk sk-line"></span><span class="sk sk-btn"></span></article>
+        </div>
+
+        <div class="retry-panel" id="packages-error" role="alert" hidden>
+          <span class="retry-ico" aria-hidden="true"><svg><use href="#i-refresh"></use></svg></span>
+          <div>
+            <strong>Daftar paket belum bisa dimuat</strong>
+            <p id="packages-error-text">Periksa koneksi Anda, lalu coba lagi.</p>
+          </div>
+          <button class="btn btn-outline btn-sm" id="btn-retry-config" type="button">Coba lagi</button>
+        </div>
+
+        <p class="pkg-note">Harga sudah termasuk pajak sesuai ketentuan. Voucher berlaku mulai dari login pertama dan mengikuti masa aktif paket. Pembayaran diproses melalui QRIS.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="hs-footer">
+    <div class="wrap hs-footer-inner">
+      <p class="tiny">Layanan hotspot ini disediakan oleh Alinea Network. Penggunaan tunduk pada kebijakan penggunaan wajar. <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">alineanetwork.id</a></p>
+      <div class="hs-footer-meta">
+        <span>Didukung oleh PT. Sinergi Multidata Utama</span>
+        <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">Kembali ke situs <span aria-hidden="true">→</span></a>
+      </div>
+      <span class="tiny hs-year">© <span id="year">2026</span> Alinea Network</span>
+    </div>
+  </footer>
+
+  <dialog class="hs-dialog" id="order-dialog" aria-labelledby="order-dialog-title">
+    <div class="dialog-shell">
+      <div class="dialog-head">
+        <div class="dialog-head-text">
+          <span class="mono" id="dialog-kicker">Checkout</span>
+          <h3 id="order-dialog-title" tabindex="-1">Konfirmasi pesanan</h3>
+        </div>
+        <button class="icon-btn" type="button" data-close-dialog aria-label="Tutup dialog">
+          <span aria-hidden="true">✕</span>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <section class="order-view" id="view-checkout" aria-label="Konfirmasi pesanan">
+          <div class="order-summary">
+            <div class="os-main">
+              <span class="mono">Paket dipilih</span>
+              <strong id="co-name">—</strong>
+              <span class="os-meta" id="co-meta">—</span>
+            </div>
+            <strong class="os-price" id="co-amount">—</strong>
+          </div>
+
+          <div class="field">
+            <label for="buyer-name">Nama <span class="opt">(opsional)</span></label>
+            <input id="buyer-name" type="text" maxlength="80" autocomplete="name" placeholder="Nama untuk catatan pesanan">
+          </div>
+
+          <div class="field">
+            <label for="buyer-phone">Nomor WhatsApp <span class="opt">(opsional)</span></label>
+            <input id="buyer-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx">
+          </div>
+
+          <p class="tiny">Nominal mengikuti harga paket. Biaya kanal mengikuti ketentuan payment gateway.</p>
+          <p class="form-alert" id="checkout-alert" role="alert" hidden></p>
+
+          <div class="dialog-actions">
+            <button class="btn btn-ghost" type="button" data-close-dialog>Batalkan</button>
+            <button class="btn btn-primary" id="btn-pay" type="button">
+              <svg aria-hidden="true"><use href="#i-qr"></use></svg>
+              Bayar dengan QRIS
+            </button>
+          </div>
+        </section>
+
+        <section class="order-view" id="view-payment" aria-label="Pembayaran QRIS" hidden>
+          <div class="pay-status" aria-live="polite">
+            <span class="pay-dot" aria-hidden="true"></span>
+            <strong id="pay-status">Menunggu pembayaran</strong>
+            <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          </div>
+
+          <div class="qr-frame" id="pay-qr-frame">
+            <div class="qr-loading" id="pay-qr-loading">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>Memuat kode QR…</span>
+            </div>
+            <img id="pay-qr-img" alt="Kode QRIS untuk menyelesaikan pembayaran" width="240" height="240" decoding="async" hidden>
+          </div>
+
+          <div class="qr-fallback" id="pay-qr-fallback" hidden>
+            <span class="qr-fallback-ico" aria-hidden="true"><svg><use href="#i-qr"></use></svg></span>
+            <p class="qr-note" id="pay-note">Kode QR belum tersedia.</p>
+            <a class="btn btn-outline btn-sm" id="pay-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka halaman pembayaran</a>
+          </div>
+
+          <p class="qr-hint">Pindai dengan aplikasi m-banking atau e-wallet yang mendukung QRIS.</p>
+
+          <div class="pay-meta">
+            <div><span>Order ID</span><strong class="mono" id="pay-id">—</strong></div>
+            <div><span>Paket</span><strong id="pay-package">—</strong></div>
+            <div><span>Nominal</span><strong id="pay-amount">—</strong></div>
+            <div><span>Berlaku</span><strong class="countdown" id="pay-countdown">--:--</strong></div>
+          </div>
+
+          <p class="tiny" id="pay-hint">Halaman ini otomatis diperbarui setelah pembayaran diterima. Jangan tutup sebelum kode voucher muncul.</p>
+          <p class="pay-net" id="pay-net" role="status"></p>
+
+          <div class="dialog-actions">
+            <button class="btn btn-ghost" id="btn-change-package" type="button">Ganti paket</button>
+            <button class="btn btn-soft" type="button" data-close-dialog>Batalkan</button>
+          </div>
+        </section>
+
+        <section class="order-view" id="view-success" aria-label="Pembayaran berhasil" hidden>
+          <div class="suc-hero">
+            <span class="suc-check" aria-hidden="true"><svg><use href="#i-check"></use></svg></span>
+            <h4 id="suc-title">Pembayaran diterima</h4>
+            <p id="suc-sub">Voucher Anda sudah aktif.</p>
+          </div>
+
+          <div class="voucher-box" id="suc-code-wrap" hidden>
+            <span class="voucher-label" id="suc-code-label">Kode voucher</span>
+            <div class="voucher-line">
+              <strong class="mono" id="suc-code">—</strong>
+              <button class="icon-btn" id="btn-copy-inline" type="button" aria-label="Salin kode voucher">
+                <svg aria-hidden="true"><use href="#i-copy"></use></svg>
+              </button>
+            </div>
+            <ul class="voucher-codes" id="suc-code-list" hidden></ul>
+          </div>
+
+          <div class="stock-note" id="suc-stock" hidden>
+            <p>Voucher sedang disiapkan admin. Halaman ini akan otomatis menampilkan kode setelah siap.</p>
+            <a class="btn btn-soft btn-sm" data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">
+              <svg aria-hidden="true"><use href="#i-chat"></use></svg> Hubungi admin
+            </a>
+          </div>
+
+          <div class="summary" id="suc-summary"></div>
+          <p class="tiny" id="suc-note">Simpan kode ini. Masa aktif mengikuti paket yang dipilih dan dihitung sejak login pertama.</p>
+
+          <div class="dialog-actions">
+            <button class="btn btn-primary" id="btn-login-now" type="button">
+              <svg aria-hidden="true"><use href="#i-wifi"></use></svg>
+              Login sekarang
+            </button>
+            <button class="btn btn-soft" id="btn-copy-code" type="button">Salin kode</button>
+          </div>
+        </section>
+
+        <section class="order-view" id="view-failed" aria-label="Pembayaran tidak selesai" hidden>
+          <div class="suc-hero is-fail">
+            <span class="suc-check is-fail" aria-hidden="true"><svg><use href="#i-clock"></use></svg></span>
+            <h4 id="fail-title">Pembayaran kedaluwarsa</h4>
+            <p id="fail-text">Waktu pembayaran habis. Silakan pilih paket lagi untuk membuat pesanan baru.</p>
+          </div>
+
+          <div class="dialog-actions">
+            <a class="btn btn-soft" id="btn-fail-wa" data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat admin</a>
+            <button class="btn btn-primary" id="btn-retry" type="button">Pilih paket lagi</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast-wrap" id="toast-wrap" aria-live="polite" aria-atomic="false"></div>
+
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4 9a12 12 0 0 1 16 0M7 12.5a8 8 0 0 1 10 0M10 16a4 4 0 0 1 4 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><circle cx="12" cy="19" r="1.4" fill="currentColor"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.2-3 7.5-7 9-4-1.5-7-4.8-7-9V6l7-3Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="14.5" y="3.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="3.5" y="14.5" width="6" height="6" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14.5 14.5h2.5v2.5M20.5 17v3.5H17M14.5 20.5h.01" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-headset" viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M4 13v4a2 2 0 0 0 2 2h1v-6H5a1 1 0 0 0-1 1ZM20 13v4a2 2 0 0 1-2 2h-1v-6h2a1 1 0 0 1 1 1Z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M17 19c0 1.5-2 2-4 2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3.5" y="6" width="17" height="13" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M3.5 9.5h17M16 14h2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 5.9A10.5 10.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.2 7.6A17 17 0 0 0 2.5 12S6 18.5 12 18.5c1.3 0 2.5-.3 3.6-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  </svg>
+</body>
+</html>

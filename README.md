@@ -41,6 +41,16 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 - **Looking Glass** publik: status backbone/OLT, latensi, ketersediaan 24 jam, dan throughput uplink dari Prometheus/Grafana NOC, plus latensi layanan populer (Google, YouTube, WhatsApp, Instagram, TikTok, Facebook, Shopee, Tokopedia, Netflix, Discord, Mobile Legends) yang diukur dengan koneksi TCP dari NOC. Hanya metrik publik yang diambil; sesi pelanggan, ONU, IP internal, CPU/RAM tidak pernah dikirim ke browser.
 - Halaman legal: `/syarat-langganan`, `/kebijakan-privasi`, `/kebijakan-penggunaan-wajar`.
 
+### Hotspot & voucher
+- Halaman login hotspot MikroTik bertema Alinea (`/hotspot`), bisa dibuka langsung
+  dari router sebagai `login.html` mandiri.
+- Login memakai kode voucher RLRadius; mendukung CHAP MikroTik dan password terpisah.
+- Pembelian voucher online dengan QRIS TristanPay: pilih paket, bayar, kode voucher
+  tampil otomatis setelah pembayaran terverifikasi. Paket murah dijual sebagai
+  bundel beberapa kode agar memenuhi minimum Rp10.000 gateway.
+- Pool voucher diimpor dari RLRadius (voucher tetap dikelola RLRadius untuk masa
+  aktif, kuota, dan autentikasi RADIUS). Panduan lengkap: `HOTSPOT.md`.
+
 ### Area pelanggan (RLRadius)
 - Login dengan nomor WhatsApp (opsional password).
 - Dashboard: profil, layanan, status online/offline, tagihan belum lunas, tiket, WiFi/ONU.
@@ -64,16 +74,22 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 │   ├── rlradius.js           # Klien HMAC RLRadius
 │   ├── session.js            # Cookie sesi AES-256-GCM
 │   ├── coverage.js           # Pencarian area + Haversine + POP
-│   └── looking-glass.js      # Metrik publik dari Prometheus/Grafana NOC
+│   ├── looking-glass.js      # Metrik publik dari Prometheus/Grafana NOC
+│   └── hotspot/              # Pool voucher, TristanPay, order, router API
 ├── data/
 │   ├── coverage.json         # Dataset POP/area (editable)
-│   └── looking-glass.json    # Pemetaan perangkat → label publik
+│   ├── looking-glass.json    # Pemetaan perangkat → label publik
+│   └── hotspot/              # packages.json, vouchers.json, orders.json
 ├── public/
 │   ├── index.html
 │   ├── legal/                # Syarat, privasi, penggunaan wajar
+│   ├── hotspot/              # UI login + beli voucher
 │   ├── assets/{styles.css,legal.css,app.js,logo.svg,favicon.svg}
 │   └── vendor/{leaflet,qrcode.min.js}
-├── deploy/                   # Skrip bantu deploy (lihat DEPLOY-*.md)
+├── deploy/                   # Skrip bantu deploy + template hotspot MikroTik
+├── scripts/                  # build-hotspot, import-vouchers
+├── tests/                    # Uji unit hotspot
+├── HOTSPOT.md                # Panduan hotspot, TristanPay, RLRadius
 ├── .env.example
 └── README.md
 ```

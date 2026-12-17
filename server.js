@@ -9,6 +9,7 @@ import {
 } from './lib/rlradius.js';
 import { searchAreas, checkPoint, coverageMeta } from './lib/coverage.js';
 import { getLookingGlass } from './lib/looking-glass.js';
+import { handleHotspotApi } from './lib/hotspot/router.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -61,6 +62,16 @@ const SECURITY_HEADERS = {
     "frame-ancestors 'self'",
   ].join('; '),
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+};
+
+// Halaman hotspot boleh mengirim form login ke router MikroTik (origin berbeda),
+// sementara halaman situs utama tetap form-action 'self'.
+const HOTSPOT_HEADERS = {
+  ...SECURITY_HEADERS,
+  'Content-Security-Policy': SECURITY_HEADERS['Content-Security-Policy'].replace(
+    "form-action 'self'",
+    "form-action *",
+  ),
 };
 
 function json(data, status = 200, extra = {}) {
@@ -583,7 +594,15 @@ async function serveStatic(url) {
     return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
   }
   if (pathname.includes('\0')) return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
+  // Aset hotspot dimuat relatif (./hotspot.css), jadi URL harus berakhiran slash.
+  if (pathname === '/hotspot') {
+    return new Response(null, {
+      status: 308,
+      headers: { Location: '/hotspot/' + url.search, ...SECURITY_HEADERS },
+    });
+  }
   if (LEGAL_PAGES[pathname]) pathname = LEGAL_PAGES[pathname];
+  if (pathname === '/hotspot/') pathname = '/hotspot/index.html';
   if (pathname === '/' || pathname === '' || ['/pelanggan', '/coverage', '/paket', '/kontak'].includes(pathname)) {
     pathname = '/index.html';
   }
@@ -597,9 +616,10 @@ async function serveStatic(url) {
   }
   const ext = path.extname(filePath).toLowerCase();
   if (ext === '.html') {
-    if (!pathname.startsWith('/legal/')) return serveIndex();
+    if (!pathname.startsWith('/legal/') && !pathname.startsWith('/hotspot/')) return serveIndex();
+    const headers = pathname.startsWith('/hotspot/') ? HOTSPOT_HEADERS : SECURITY_HEADERS;
     return new Response(file, {
-      headers: { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...SECURITY_HEADERS },
+      headers: { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...headers },
     });
   }
   const cache = pathname.startsWith('/vendor/') || pathname.startsWith('/assets/')
@@ -620,6 +640,10 @@ const server = Bun.serve({
   async fetch(req) {
     const url = new URL(req.url);
     try {
+      if (url.pathname === '/api/hotspot' || url.pathname.startsWith('/api/hotspot/')) {
+        const res = await handleHotspotApi(req, url, { json, readJson, rateLimit, clientIp });
+        if (res) return res;
+      }
       if (url.pathname.startsWith('/api/')) {
         return await handleApi(req, url);
       }
