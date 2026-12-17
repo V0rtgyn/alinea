@@ -1335,12 +1335,45 @@ function lgState(online) {
   return online ? { cls: 'online', label: 'Online' } : { cls: 'offline', label: 'Gangguan' };
 }
 
+function lgSparkline(item) {
+  const points = (Array.isArray(item.history) ? item.history : [])
+    .filter((point) => Array.isArray(point) && Number.isFinite(point[1]));
+  if (points.length < 2) return '<span class="lg-spark-empty">mengumpulkan data…</span>';
+
+  const width = 96;
+  const height = 28;
+  const pad = 3;
+  const values = points.map((point) => point[1]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const range = Math.max(max - min, 0.8);
+  const x = (index) => pad + (index * (width - pad * 2)) / (points.length - 1);
+  const y = (value) => height - pad - ((value - min) / range) * (height - pad * 2);
+  const line = points
+    .map((point, index) => `${index ? 'L' : 'M'}${x(index).toFixed(1)} ${y(point[1]).toFixed(1)}`)
+    .join(' ');
+  const area = `${line} L${(width - pad).toFixed(1)} ${height - pad} L${pad} ${height - pad} Z`;
+  const last = points[points.length - 1];
+  const label = `Tren latensi 1 jam: ${lgDecimal(min, 0)} sampai ${lgDecimal(max, 0)} ms`;
+
+  return `<svg class="lg-spark" viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" role="img" aria-label="${esc(label)}">
+    <title>${esc(label)}</title>
+    <path class="lg-spark-area" d="${area}"/>
+    <path class="lg-spark-line" d="${line}"/>
+    <circle class="lg-spark-dot" cx="${x(points.length - 1).toFixed(1)}" cy="${y(last[1]).toFixed(1)}" r="1.9"/>
+  </svg>`;
+}
+
 function lgRow(item, fallbackRole) {
   const state = lgState(item.online);
-  return `<div class="lg-row">
+  const chart = Array.isArray(item.history)
+    ? `<div class="lg-chart is-${state.cls}">${lgSparkline(item)}</div>`
+    : '';
+  return `<div class="lg-row${chart ? ' has-chart' : ''}">
     <div class="lg-name"><span class="lg-dot ${state.cls}"></span><div><strong>${esc(item.name)}</strong><span>${esc(item.role || fallbackRole)}</span></div></div>
     <div class="lg-metric"><span>Latensi</span><strong>${lgMs(item.latencyMs)}</strong></div>
     <div class="lg-metric"><span>24 jam</span><strong>${lgPercent(item.availability24h)}</strong></div>
+    ${chart}
     <div class="lg-state ${state.cls}">${state.label}</div>
   </div>`;
 }

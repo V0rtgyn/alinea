@@ -74,6 +74,7 @@ names = {x.get('name') for x in d.get('internet', [])}
 wanted = {'Google', 'YouTube', 'WhatsApp', 'Instagram', 'TikTok', 'Shopee', 'Tokopedia', 'Netflix', 'Discord', 'Mobile Legends'}
 ok = len(names) >= 11 and wanted <= names
 ok = ok and all(isinstance(x.get('latencyMs'), (int, float)) or x.get('latencyMs') is None for x in d.get('internet', []))
+ok = ok and all(isinstance(x.get('history'), list) for x in d.get('internet', []))
 raise SystemExit(0 if ok else 1)
 PY
 then echo "  ok   uplink layanan populer"; pass=$((pass+1)); else echo "  FAIL uplink layanan populer"; fail=$((fail+1)); fi
