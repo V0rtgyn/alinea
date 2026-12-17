@@ -104,12 +104,39 @@
   .powered .smu { background: #fff; border-radius: 14px; padding: 9px 14px; }
   .powered .smu img { height: 42px; width: auto; display: block; }
   .fine { margin-top: 14px; font-size: 15px; line-height: 1.5; color: #56657d; }
+
+  /* ---------- gerak & interaksi ---------- */
+  .w { display: inline-block; will-change: transform, opacity; }
+  .grad { background-size: 220% 100%; }
+  .kinetic { will-change: auto; }
+  #progress { position: absolute; top: 48px; left: 64px; right: 64px; display: flex; gap: 8px; z-index: 7; }
+  #progress i { flex: 1; height: 5px; border-radius: 99px; background: rgba(148,163,184,.18); overflow: hidden; }
+  #progress i b { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg,#22d3ee,#34f5c5); box-shadow: 0 0 12px rgba(52,245,197,.75); }
+  #wipe { position: absolute; top: -10%; bottom: -10%; width: 46%; left: 0; z-index: 6; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent 0%, rgba(34,211,238,.10) 30%, rgba(52,245,197,.30) 50%, rgba(168,85,247,.22) 70%, transparent 100%);
+    transform: translateX(-260%) skewX(-14deg); filter: blur(2px); }
+  #tap { position: absolute; z-index: 9; width: 64px; height: 64px; margin: -32px 0 0 -32px; pointer-events: none; opacity: 0; }
+  #tap .tr { position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(52,245,197,.9); box-shadow: 0 0 24px rgba(52,245,197,.55); }
+  #tap .td { position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #eafffb; box-shadow: 0 0 18px #34f5c5; }
+  .shine { position: absolute; top: 0; bottom: 0; left: 0; width: 38%; pointer-events: none; opacity: 0;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.26), transparent); transform: translateX(-140%) skewX(-18deg); }
+  .pricecard, .pricebar, .pricepanel { position: relative; overflow: hidden; }
+  .netstats { display: flex; align-items: center; gap: 18px; margin-top: 34px; font-size: 22px; color: #93a4bd; }
+  .netstats b { color: #eafffb; font-size: 26px; font-weight: 800; }
+  .netstats i { width: 5px; height: 5px; border-radius: 50%; background: #2a3a55; }
+  .pkt { filter: drop-shadow(0 0 6px rgba(52,245,197,.9)); }
+  #eq { position: absolute; left: 84px; bottom: 68px; z-index: 4; display: flex; align-items: flex-end; gap: 6px; height: 34px; opacity: .55; }
+  #eq i { width: 6px; border-radius: 3px; background: linear-gradient(180deg,#34f5c5,#22d3ee); height: 8px; transform-origin: bottom; }
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="bg" width="540" height="960"></canvas>
   <div class="grain"></div>
+  <div id="progress"><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i></div>
+  <div id="wipe"></div>
+  <div id="tap"><div class="tr"></div><div class="td"></div></div>
+  <div id="eq"></div>
 
   <div class="scene" id="s1">
     <img class="logo" data-a="0.2" src="../brand/landscape/alinea-logo-landscape-header-dark.svg" alt="Alinea Network">
@@ -125,7 +152,7 @@
     <h2 data-a="0.2">Bukan cuma cepat.<br><span class="grad">Dekat.</span></h2>
     <div class="brows">
       <div class="brow" data-a="0.5"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 12c0-2.8 2.2-5 5-5s5 2.2 5 5M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div><div><b>Unlimited tanpa FUP</b><span>Streaming, kerja, dan CCTV tanpa takut kuota.</span></div></div>
-      <div class="brow" data-a="0.65"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M7 10c1-2 3-3 5-3s4 1 5 3"/></svg></div><div><b>Termasuk perangkat ONU</b><span>Siap pakai, dipasang teknisi lokal.</span></div></div>
+      <div class="brow" data-a="0.65"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M7 10c1-2 3-3 5-3s4 1 5 3"/></svg></div><div><b>Perangkat ONU dipinjamkan</b><span>Siap pakai, dipasang teknisi lokal.</span></div></div>
       <div class="brow" data-a="0.8"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.5 7 10 4-1.5 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div><b>Support lokal 24/7</b><span>Tim NOC dan teknisi di Majalengka.</span></div></div>
     </div>
   </div>
@@ -172,10 +199,11 @@ const HERO = {
 <div class="speedrow">
   <div class="speedbig" data-a="0.45"><b id="num1">0</b><em>Mbps<small>unlimited<br>simetris</small></em></div>
   <div class="pricecard" data-a="0.6"><small>Harga promo</small><strong>Rp100.000</strong><em>per bulan · tanpa FUP</em></div>
-</div>`,
+</div>
+<div class="netstats" data-a="0.8"><span><b>8</b> ms ping</span><i></i><span><b>1</b> ms jitter</span><i></i><span><b>0%</b> packet loss</span></div>`,
 2: `<p class="kicker" data-a="0.1">Penawaran akhir tahun</p>
 <h1 data-a="0.2">Harga turun,<br>koneksi <span class="grad">naik</span>.</h1>
-<div class="bigprice" data-a="0.45"><small>Rp</small><b>100.000</b><em>/bln</em></div>
+<div class="bigprice" data-a="0.45"><small>Rp</small><b id="num2">0</b><em>/bln</em></div>
 <div class="speed-pill" data-a="0.7"><span class="dot"></span><b>15 Mbps</b> Unlimited tanpa FUP</div>`,
 3: `<p class="kicker" data-a="0.1">15 Mbps fiber optik</p>
 <h1 data-a="0.2">Kecepatan yang<br>kerasa <span class="grad">tiap hari</span>.</h1>
@@ -188,6 +216,7 @@ const HERO = {
   <circle cx="100" cy="100" r="6" fill="#34f5c5" filter="url(#gl)"/></svg>
   <div class="gcenter"><b id="num3">0</b><span>MBPS</span></div>
 </div>
+<div class="netstats" data-a="0.62" style="justify-content:center;margin:10px 0 20px"><span><b>8</b> ms ping</span><i></i><span><b>1</b> ms jitter</span><i></i><span><b>0%</b> loss</span></div>
 <div class="pricebar" data-a="0.7"><div><b>Rp100.000</b> <span>/bulan</span></div><div class="sp">15 Mbps</div></div>`,
 4: `<p class="kicker" data-a="0.1">Untuk rumah &amp; usaha</p>
 <h1 data-a="0.2">Satu koneksi,<br><span class="grad">semua online</span>.</h1>
@@ -196,15 +225,45 @@ const HERO = {
   <path id="hpath" d="M110 210 300 78l190 132v160a14 14 0 0 1-14 14H124a14 14 0 0 1-14-14z" pathLength="1" stroke="url(#hvg)" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#hgl)"/>
   <path d="M152 392V238l148-102 148 102v154" stroke="rgba(148,163,184,.25)" stroke-width="2" stroke-dasharray="6 8"/>
   <rect x="268" y="286" width="64" height="106" rx="6" stroke="rgba(148,163,184,.5)" stroke-width="2.5"/>
-  <g stroke="#34f5c5" stroke-width="4" stroke-linecap="round" filter="url(#hgl)"><path d="M268 150a46 46 0 0 1 64 0"/><path d="M252 132a70 70 0 0 1 96 0" opacity=".68"/><path d="M236 114a94 94 0 0 1 128 0" opacity=".4"/></g>
-  <g fill="#0c1321" stroke="rgba(52,245,197,.55)" stroke-width="2.5"><rect x="118" y="196" width="104" height="66" rx="10"/><rect x="378" y="196" width="104" height="66" rx="10"/><rect x="192" y="330" width="72" height="46" rx="9"/><rect x="336" y="330" width="72" height="46" rx="9"/></g></svg>
+  <g id="waves" stroke="#34f5c5" stroke-width="4" stroke-linecap="round" filter="url(#hgl)"><path d="M268 150a46 46 0 0 1 64 0"/><path d="M252 132a70 70 0 0 1 96 0" opacity=".68"/><path d="M236 114a94 94 0 0 1 128 0" opacity=".4"/></g>
+  <g fill="#0c1321" stroke="rgba(52,245,197,.55)" stroke-width="2.5"><rect class="dev" x="118" y="196" width="104" height="66" rx="10"/><rect class="dev" x="378" y="196" width="104" height="66" rx="10"/><rect class="dev" x="192" y="330" width="72" height="46" rx="9"/><rect class="dev" x="336" y="330" width="72" height="46" rx="9"/></g>
+  <g id="pkts"><circle class="pkt" r="4.5" fill="#34f5c5"/><circle class="pkt" r="4.5" fill="#34f5c5"/><circle class="pkt" r="4.5" fill="#22d3ee"/><circle class="pkt" r="4.5" fill="#22d3ee"/></g></svg>
 </div>
 <div class="pricebar" data-a="0.7"><div><b>Rp100.000</b> <span>/bulan</span></div><div class="sp">15 Mbps</div></div>`,
 5: `<p class="kicker" data-a="0.1">Promo akhir tahun</p>
 <h1 data-a="0.2">Tutup tahun dengan<br><span class="grad">koneksi baru</span>.</h1>
-<div class="pricepanel" data-a="0.45"><small>Harga spesial akhir tahun</small><b>Rp100.000<span style="font-size:34px;color:#93a4bd">/bln</span></b><div class="desc">Paket <b style="display:inline;font-size:24px;color:#fbbf24">15 Mbps</b> · Unlimited tanpa FUP · Termasuk ONU</div></div>`
+<div class="pricepanel" data-a="0.45"><small>Harga spesial akhir tahun</small><b>Rp100.000<span style="font-size:34px;color:#93a4bd">/bln</span></b><div class="desc">Paket <b style="display:inline;font-size:24px;color:#fbbf24">15 Mbps</b> · Unlimited tanpa FUP · ONU dipinjamkan</div></div>`
 };
 document.getElementById('s2').innerHTML = HERO[V];
+
+function splitWords(root){
+  const walk=node=>{
+    [...node.childNodes].forEach(n=>{
+      if(n.nodeType===3){
+        const parts=n.textContent.split(/(\s+)/);
+        if(parts.length<2) return;
+        const frag=document.createDocumentFragment();
+        parts.forEach(p=>{
+          if(!p) return;
+          if(/^\s+$/.test(p)) frag.appendChild(document.createTextNode(p));
+          else { const sp=document.createElement('span'); sp.className='w'; sp.textContent=p; frag.appendChild(sp); }
+        });
+        n.replaceWith(frag);
+      } else if(n.nodeType===1 && n.tagName!=='BR'){
+        if(n.classList.contains('grad')) n.classList.add('w');
+        else walk(n);
+      }
+    });
+  };
+  walk(root);
+}
+document.querySelectorAll('#s2 h1, .scene h2').forEach(h=>{ h.classList.add('kinetic'); splitWords(h); });
+
+document.querySelectorAll('#s2 .pricecard, #s2 .pricebar, #s2 .pricepanel').forEach(card=>{
+  const sh=document.createElement('i'); sh.className='shine'; card.appendChild(sh);
+});
+const eqEl=document.getElementById('eq');
+for(let i=0;i<7;i++){ const b=document.createElement('i'); b.style.height=(9+((i*7)%21))+'px'; eqEl.appendChild(b); }
 
 // ---------- canvas background ----------
 const c = document.getElementById('bg'), x = c.getContext('2d');
@@ -287,24 +346,112 @@ const SC = [
   {el:document.getElementById('s4'),a:25,b:32},
   {el:document.getElementById('s5'),a:32,b:40},
 ];
+SC.forEach(s=>{ s.el.dataset.start=String(s.a); });
 const els = SC.map(s=>({...s, items:[...s.el.querySelectorAll('[data-a]')]}));
+const bars=[...document.querySelectorAll('#progress b')];
+const wipe=document.getElementById('wipe');
+const tap=document.getElementById('tap');
+const eqBars=[...document.querySelectorAll('#eq i')];
+const shines=[...document.querySelectorAll('.shine')].map(el=>({el,a:+(el.closest('.scene').dataset.start||0)}));
+const RANGES=[[0,6],[6,16],[16,25],[25,32],[32,40]];
+const WIPES=[5.9,15.9,24.9,31.9];
+const tapCfg = ({1:{at:8.3,sel:'#s2 .pricecard'},3:{at:9.1,sel:'#s2 .gaugewrap'},4:{at:10.6,sel:'#s2 .house'},5:{at:35.4,sel:'#s5 .qrbox'}})[V] || null;
+let tapPos=null;
+function locateTap(){
+  if(!tapCfg) return;
+  const el=document.querySelector(tapCfg.sel); if(!el) return;
+  const r=el.getBoundingClientRect();
+  tapPos={x:r.left+r.width/2,y:r.top+r.height/2};
+}
+
+const pkts4 = V===4 ? [...document.querySelectorAll('#pkts .pkt')] : [];
+const targets4 = [[170,229],[430,229],[228,353],[372,353]];
 
 function renderFrame(t){
   draw(t);
+
+  // progres cerita
+  bars.forEach((b,i)=>{const [a,z]=RANGES[i]; b.style.width=(clamp((t-a)/(z-a),0,1)*100).toFixed(2)+'%';});
+
+  // sapuan transisi
+  let wOp=0, wP=0;
+  WIPES.forEach(b=>{const p=(t-b)/0.62; if(p>0&&p<1){wOp=1;wP=Math.max(wP,p);}});
+  wipe.style.opacity=String(wOp*Math.sin(Math.PI*wP)*0.95);
+  wipe.style.transform=`translateX(${(-260+wP*620).toFixed(1)}%) skewX(-14deg)`;
+
+  // equalizer
+  eqBars.forEach((b,i)=>{ const s=0.26+0.74*Math.abs(Math.sin(t*3.1+i*0.7)); b.style.transform=`scaleY(${s.toFixed(3)})`; });
+
+  // kilau kartu
+  shines.forEach(sh=>{
+    const p=(t-sh.a-1.15)/1.05;
+    if(p>0&&p<1){ sh.el.style.opacity=String(Math.sin(Math.PI*p)*0.9); sh.el.style.transform=`translateX(${(-140+p*430).toFixed(0)}%) skewX(-18deg)`; }
+    else sh.el.style.opacity='0';
+  });
+
+  const beat=(t%0.625)/0.625, pulse=Math.exp(-beat*7);
+
   els.forEach(s=>{
     const op=Math.min(smooth(s.a,s.a+.7,t), 1-smooth(s.b-.7,s.b,t));
+    const inP=smooth(s.a,s.a+.85,t), outP=smooth(s.b-.8,s.b,t);
     s.el.style.opacity=op;
+    s.el.style.transform=`translateY(${((1-inP)*58-outP*46).toFixed(2)}px) scale(${(1.02-0.02*inP-0.012*outP).toFixed(4)})`;
     if(op<=0.001) return;
     const local=t-s.a;
     s.items.forEach(el=>{
       const d=+el.dataset.a;
-      const p=easeOut((local-d)/.7);
-      el.style.opacity=p;
-      el.style.transform=`translateY(${(1-p)*38}px)`;
+      const p=easeOut((local-d)/.72);
+      if(el.classList.contains('kinetic')){
+        el.style.opacity='1'; el.style.transform='none';
+        [...el.querySelectorAll('.w')].forEach((w,i)=>{
+          const q=easeOut((local-d-i*0.045)/0.58);
+          w.style.opacity=q;
+          w.style.transform=`translateY(${((1-q)*70).toFixed(2)}px) rotate(${((1-q)*3).toFixed(2)}deg)`;
+        });
+      } else {
+        el.style.opacity=p;
+        el.style.transform=`translateY(${((1-p)*44).toFixed(2)}px) scale(${(0.975+0.025*p).toFixed(4)})`;
+      }
     });
+    if(s.el.id==='s2'){
+      [s.el.querySelector('.pricecard'),s.el.querySelector('.pricebar'),s.el.querySelector('.pricepanel')].forEach(c=>{
+        if(c) c.style.filter=`brightness(${(1+0.07*pulse).toFixed(3)})`;
+      });
+    }
   });
+
+  // kilau teks gradien
+  document.querySelectorAll('.grad').forEach(g=>{ g.style.backgroundPosition=`${((t*65)%220).toFixed(1)}% 50%`; });
+
+  // sorot kartu manfaat bergantian (seolah disentuh)
+  if(t>17&&t<25){
+    [...document.querySelectorAll('#s3 .brow')].forEach((el,i)=>{
+      const ph=((t*0.75 - i*0.18)%1+1)%1;
+      const d=Math.min(Math.abs(ph-0.5),1-Math.abs(ph-0.5));
+      const hi=Math.exp(-Math.pow(d/0.10,2));
+      el.style.borderColor=`rgba(52,245,197,${(0.14+0.42*hi).toFixed(3)})`;
+      el.style.background=`rgba(52,245,197,${(0.03+0.06*hi).toFixed(3)})`;
+      el.style.boxShadow=`0 0 ${(18*hi).toFixed(0)}px rgba(52,245,197,${(0.14*hi).toFixed(3)})`;
+    });
+  }
+
+  // ketukan (tap)
+  if(tapCfg && tapPos){
+    const p=(t-tapCfg.at)/1.05;
+    if(p>=0&&p<=1){
+      const fade=p<0.08?p/0.08:Math.max(0,1-(p-0.08)/0.92);
+      tap.style.opacity=String(fade);
+      tap.style.transform=`translate(${tapPos.x.toFixed(1)}px,${tapPos.y.toFixed(1)}px)`;
+      const tr=tap.querySelector('.tr'), td=tap.querySelector('.td');
+      tr.style.transform=`scale(${(0.45+p*1.6).toFixed(3)})`;
+      tr.style.opacity=String(1-p);
+      td.style.transform=`scale(${(p<0.1?1+p*2:1.2-(p-0.1)*0.40).toFixed(3)})`;
+    } else tap.style.opacity='0';
+  }
+
   const local2=t-6;
-  if(V===1&&t>6&&t<16){ const n=document.getElementById('num1'); if(n) n.textContent=Math.round(easeOut((local2-.4)/1.2)*15); }
+  if(V===1&&t>6&&t<16){ const n=document.getElementById('num1'); if(n) n.textContent=Math.round(easeOut((local2-.35)/1.15)*15); }
+  if(V===2&&t>6&&t<16){ const n=document.getElementById('num2'); if(n) n.textContent=fmt(easeOut((local2-.45)/1.4)*100000); }
   if(V===3&&t>6&&t<16){
     const p=easeOut((local2-.4)/1.5);
     const arc=document.getElementById('arc'), nd=document.getElementById('needle'), n=document.getElementById('num3');
@@ -314,6 +461,21 @@ function renderFrame(t){
   }
   if(V===4&&t>6&&t<16){
     const p=easeOut((local2-.3)/2.0); const hp=document.getElementById('hpath'); if(hp) hp.setAttribute('stroke-dashoffset',String(1-p));
+    const pk=pkts4.length?easeOut((local2-.9)/0.9):0;
+    pkts4.forEach((c,i)=>{
+      const ph=((t*0.42+i*0.25)%1), [tx,ty]=targets4[i];
+      c.setAttribute('cx',(300+(tx-300)*ph).toFixed(1));
+      c.setAttribute('cy',(168+(ty-168)*ph).toFixed(1));
+      c.setAttribute('opacity',String((Math.sin(Math.PI*ph)*0.95*pk).toFixed(3)));
+    });
+    [...document.querySelectorAll('.dev')].forEach((d,i)=>{
+      const on=clamp((local2-1.0-i*0.32)/0.4,0,1);
+      d.style.stroke=`rgba(52,245,197,${(0.55+0.45*on).toFixed(2)})`;
+      d.style.fill=`rgba(52,245,197,${(0.02+0.10*on).toFixed(3)})`;
+    });
+    [...document.querySelectorAll('#waves path')].forEach((w,i)=>{
+      w.style.opacity=String((0.28+0.62*(0.5+0.5*Math.sin(t*3.4-i*1.1))).toFixed(2));
+    });
   }
   if(V===5){
     const ph=t*2.2;
@@ -326,7 +488,7 @@ function renderFrame(t){
 }
 window.renderFrame=renderFrame;
 window.__ready=false;
-Promise.all([...document.images].map(im=>im.complete?null:new Promise(r=>{im.onload=r;im.onerror=r}))).then(()=>{document.fonts.ready.then(()=>{window.__ready=true;renderFrame(0);});});
+Promise.all([...document.images].map(im=>im.complete?null:new Promise(r=>{im.onload=r;im.onerror=r}))).then(()=>{document.fonts.ready.then(()=>{locateTap();window.__ready=true;renderFrame(0);});});
 </script>
 </body>
 </html>

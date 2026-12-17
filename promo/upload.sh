@@ -27,7 +27,7 @@ smbclient "$SHARE" -U "$CRED" -m SMB3 -t 90 -c "
   mput *.pdf;
   mput *.png;
   lcd ..;
-  put out/README.txt README.txt;
+  put ../README.txt README.txt;
 " >/dev/null
 
 echo "Upload status WhatsApp..."

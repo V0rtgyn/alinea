@@ -12,3 +12,4 @@ data/*.log
 promo/node_modules/
 promo/out/
 promo/assets/*.pgm
+promo/assets/jingle.wav
