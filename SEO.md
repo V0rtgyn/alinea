@@ -63,4 +63,4 @@ HTML baru → browser memuat app.js versi baru (paket Home Eco/Silver/Gold/Lite)
 3. Kumpulkan backlink lokal: direktori ISP, sponsor komunitas Majalengka, situs desa/sekolah.
 4. Tambah halaman konten lokal (mis. “Pasang WiFi Majalengka”, “Internet Jatiwangi”) bila ingin menargetkan kata kunci per kecamatan — saat ini satu landing page.
 5. Minifikasi Leaflet (147 KB) atau muat peta hanya saat section coverage mendekati viewport untuk LCP lebih baik.
-6. Konversi `og.png` (379 KB) ke WebP/JPEG ~120 KB untuk preview sosial lebih cepat.
+6. ~~Konversi `og.png` (379 KB) ke WebP/JPEG ~120 KB untuk preview sosial lebih cepat.~~ **Selesai:** `og.jpg` 64 KB (1200×630) dan ikon PWA 192/512 + apple-touch-icon sudah dipasang.
