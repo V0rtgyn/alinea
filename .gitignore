@@ -9,3 +9,6 @@ data/*.log
 *.log
 /tmp/
 .DS_Store
+promo/node_modules/
+promo/out/
+promo/assets/*.pgm

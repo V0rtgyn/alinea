@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Alinea — Video Promo</title>
+<link rel="stylesheet" href="assets/fonts-local.css">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; width: 1080px; height: 1920px; overflow: hidden; background: #05070d; }
+  #stage { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Inter', sans-serif; color: #e9effc; }
+  #bg { position: absolute; inset: 0; width: 1080px; height: 1920px; }
+  .grain { position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: .05; mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.6'/%3E%3C/svg%3E"); }
+  .scene { position: absolute; inset: 0; z-index: 3; padding: 150px 84px 190px; display: flex; flex-direction: column; justify-content: center; opacity: 0; }
+  .scene [data-a] { opacity: 0; will-change: transform, opacity; }
+  .kicker { font-size: 24px; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: #34f5c5; margin: 0 0 22px; }
+  h1 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 104px; line-height: 1.0; letter-spacing: -.045em; margin: 0; }
+  h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 86px; line-height: 1.02; letter-spacing: -.04em; margin: 0; }
+  .grad { background: linear-gradient(120deg,#22d3ee 0%,#34f5c5 52%,#a855f7 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .sub { font-size: 30px; line-height: 1.5; color: #93a4bd; margin: 24px 0 0; }
+  .pill { display: inline-flex; align-items: center; gap: 12px; padding: 12px 24px; border-radius: 100px; font-size: 20px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: #d7fef6; background: rgba(52,245,197,.09); border: 1px solid rgba(52,245,197,.3); }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #34f5c5; box-shadow: 0 0 20px #34f5c5; }
+  .card { background: linear-gradient(160deg, rgba(16,25,43,.94), rgba(7,11,20,.97)); border: 1px solid rgba(148,163,184,.18); border-radius: 34px; box-shadow: 0 34px 90px -30px rgba(0,0,0,.85); }
+  .pricecard { padding: 30px 34px; border-radius: 34px; background: linear-gradient(150deg, rgba(52,245,197,.17), rgba(34,211,238,.06) 55%, rgba(168,85,247,.13)); border: 1px solid rgba(52,245,197,.36); box-shadow: 0 34px 90px -26px rgba(52,245,197,.32); }
+  .pricecard small { display: block; font-size: 17px; letter-spacing: .18em; text-transform: uppercase; color: #34f5c5; font-weight: 800; }
+  .pricecard strong { display: block; margin-top: 10px; font-family: 'Plus Jakarta Sans'; font-size: 82px; font-weight: 800; line-height: 1; letter-spacing: -.04em; color: #fff; }
+  .pricecard em { display: block; margin-top: 8px; font-style: normal; font-size: 22px; color: #93a4bd; }
+
+  /* intro */
+  #s1 { align-items: center; text-align: center; }
+  #s1 .logo { height: 98px; width: auto; }
+  #s1 .line { width: 220px; height: 2px; margin: 44px auto; background: linear-gradient(90deg, transparent, #34f5c5, #a855f7, transparent); }
+  #s1 .name { font-family: 'Plus Jakarta Sans'; font-size: 30px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #dbe7f7; }
+  #s1 .tag { margin-top: 14px; font-size: 24px; color: #93a4bd; letter-spacing: .02em; }
+
+  /* common layouts */
+  .row { display: flex; align-items: center; gap: 34px; }
+  .between { justify-content: space-between; }
+  .stack { display: flex; flex-direction: column; }
+
+  /* v1 hero */
+  .speedrow { display: flex; align-items: flex-end; justify-content: space-between; gap: 26px; margin-top: 54px; }
+  .speedbig { display: flex; align-items: flex-start; }
+  .speedbig b { font-family: 'Plus Jakarta Sans'; font-size: 300px; font-weight: 800; line-height: .78; letter-spacing: -.07em; background: linear-gradient(160deg,#fff 20%,#8ff7e2 60%,#22d3ee 100%); -webkit-background-clip: text; color: transparent; }
+  .speedbig em { font-style: normal; margin: 26px 0 0 10px; font-family: 'Plus Jakarta Sans'; font-size: 50px; font-weight: 800; color: #34f5c5; line-height: 1; }
+  .speedbig em small { display: block; margin-top: 10px; font-size: 15px; letter-spacing: .16em; color: #93a4bd; text-align: left; }
+
+  /* v2 */
+  .bigprice { display: flex; align-items: flex-start; margin-top: 50px; font-family: 'Plus Jakarta Sans'; color: #fff; }
+  .bigprice small { font-size: 60px; font-weight: 800; margin-top: 24px; color: #93a4bd; }
+  .bigprice b { font-size: 200px; font-weight: 800; line-height: .8; letter-spacing: -.07em; }
+  .bigprice em { font-style: normal; font-size: 22px; color: #93a4bd; margin-top: 122px; }
+  .speed-pill { display: inline-flex; align-items: center; gap: 18px; margin-top: 34px; padding: 18px 30px; border-radius: 20px; background: rgba(5,7,13,.55); border: 1px solid rgba(52,245,197,.34); font-size: 28px; font-weight: 700; color: #d7fef6; }
+  .speed-pill b { font-family: 'Plus Jakarta Sans'; font-size: 42px; color: #34f5c5; }
+
+  /* v3 gauge */
+  .gaugewrap { position: relative; width: 680px; height: 680px; margin: 6px auto 0; }
+  .gaugewrap svg { width: 100%; height: 100%; }
+  .gcenter { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-top: 18px; }
+  .gcenter b { font-family: 'Plus Jakarta Sans'; font-size: 180px; font-weight: 800; line-height: .84; letter-spacing: -.05em; }
+  .gcenter span { margin-top: 12px; font-size: 25px; font-weight: 800; letter-spacing: .28em; color: #34f5c5; }
+
+  /* v4 house */
+  .house { width: 760px; height: 520px; margin: 6px auto; }
+  .house svg { width: 100%; height: 100%; }
+  .pricebar { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 26px 32px; border-radius: 26px; background: linear-gradient(150deg, rgba(52,245,197,.15), rgba(34,211,238,.05) 55%, rgba(168,85,247,.12)); border: 1px solid rgba(52,245,197,.34); }
+  .pricebar b { font-family: 'Plus Jakarta Sans'; font-size: 60px; font-weight: 800; letter-spacing: -.03em; }
+  .pricebar span { font-size: 22px; color: #93a4bd; }
+  .pricebar .sp { font-family: 'Plus Jakarta Sans'; font-size: 58px; font-weight: 800; color: #34f5c5; }
+
+  /* v5 */
+  .pricepanel { margin-top: 46px; padding: 34px 38px; border-radius: 36px; background: linear-gradient(150deg, rgba(251,191,36,.17), rgba(34,211,238,.06) 55%, rgba(168,85,247,.14)); border: 1px solid rgba(251,191,36,.38); box-shadow: 0 36px 100px -30px rgba(251,191,36,.3); }
+  .pricepanel small { font-size: 17px; letter-spacing: .2em; text-transform: uppercase; color: #fbbf24; font-weight: 800; }
+  .pricepanel b { display: block; margin-top: 8px; font-family: 'Plus Jakarta Sans'; font-size: 118px; font-weight: 800; line-height: 1; letter-spacing: -.05em; }
+  .pricepanel .desc { margin-top: 14px; font-size: 24px; color: #cfe0f5; font-weight: 600; }
+
+  /* benefits */
+  .brows { margin-top: 26px; display: flex; flex-direction: column; gap: 22px; }
+  .brow { display: flex; align-items: center; gap: 26px; padding: 26px 30px; border-radius: 26px; background: rgba(148,163,184,.05); border: 1px solid rgba(148,163,184,.14); }
+  .brow .ic { width: 74px; height: 74px; flex: none; border-radius: 20px; display: flex; align-items: center; justify-content: center; background: rgba(52,245,197,.1); border: 1px solid rgba(52,245,197,.24); }
+  .brow .ic svg { width: 36px; height: 36px; color: #34f5c5; }
+  .brow b { display: block; font-size: 33px; font-weight: 700; }
+  .brow span { display: block; margin-top: 4px; font-size: 22px; color: #93a4bd; }
+
+  /* coverage */
+  .mapwrap { position: relative; width: 100%; height: 460px; margin-top: 26px; display: flex; align-items: center; justify-content: center; }
+  .pin { position: relative; display: flex; align-items: center; justify-content: center; width: 180px; height: 180px; }
+  .pin .core { width: 30px; height: 30px; border-radius: 50%; background: #34f5c5; box-shadow: 0 0 34px #34f5c5; z-index: 2; }
+  .ring { position: absolute; border: 2px solid rgba(52,245,197,.5); border-radius: 50%; width: 60px; height: 60px; }
+  .coord { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 20px; letter-spacing: .16em; text-transform: uppercase; color: #6b7d99; }
+
+  /* CTA */
+  #s5 { justify-content: flex-start; padding-top: 190px; }
+  .wa { font-family: 'Plus Jakarta Sans'; font-size: 76px; font-weight: 800; letter-spacing: -.02em; color: #eafffb; }
+  .web { font-size: 34px; font-weight: 700; color: #34f5c5; margin-top: 8px; }
+  .qrbox { display: flex; align-items: center; gap: 26px; margin-top: 40px; padding: 24px; border-radius: 26px; background: rgba(148,163,184,.05); border: 1px solid rgba(148,163,184,.16); }
+  .qrbox .q { background: #fff; padding: 12px; border-radius: 16px; }
+  .qrbox img { width: 190px; height: 190px; display: block; }
+  .qrbox .qt { font-size: 24px; line-height: 1.5; color: #93a4bd; }
+  .qrbox .qt b { color: #e9effc; font-size: 27px; }
+  .powered { display: flex; align-items: center; gap: 18px; margin-top: auto; padding-top: 36px; border-top: 1px solid rgba(148,163,184,.16); }
+  .powered .lbl { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: #6b7d99; line-height: 1.5; }
+  .powered .lbl b { display: block; font-size: 19px; letter-spacing: .02em; color: #cfdcef; text-transform: none; }
+  .powered .smu { background: #fff; border-radius: 14px; padding: 9px 14px; }
+  .powered .smu img { height: 42px; width: auto; display: block; }
+  .fine { margin-top: 14px; font-size: 15px; line-height: 1.5; color: #56657d; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="bg" width="540" height="960"></canvas>
+  <div class="grain"></div>
+
+  <div class="scene" id="s1">
+    <img class="logo" data-a="0.2" src="../brand/landscape/alinea-logo-landscape-header-dark.svg" alt="Alinea Network">
+    <div class="line" data-a="0.5"></div>
+    <div class="pill" data-a="0.7"><span class="dot"></span>Promo Akhir Tahun 2026</div>
+    <div class="name" data-a="1.0" style="margin-top:40px">Alinea Network</div>
+    <div class="tag" data-a="1.2">Fiber optik untuk Majalengka</div>
+  </div>
+
+  <div class="scene" id="s2"></div>
+  <div class="scene" id="s3">
+    <p class="kicker" data-a="0.1">Kenapa Alinea</p>
+    <h2 data-a="0.2">Bukan cuma cepat.<br><span class="grad">Dekat.</span></h2>
+    <div class="brows">
+      <div class="brow" data-a="0.5"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M7 12c0-2.8 2.2-5 5-5s5 2.2 5 5M4 12c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></div><div><b>Unlimited tanpa FUP</b><span>Streaming, kerja, dan CCTV tanpa takut kuota.</span></div></div>
+      <div class="brow" data-a="0.65"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 16.5h.01M11 16.5h.01M7 10c1-2 3-3 5-3s4 1 5 3"/></svg></div><div><b>Termasuk perangkat ONU</b><span>Siap pakai, dipasang teknisi lokal.</span></div></div>
+      <div class="brow" data-a="0.8"><div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.4 3 8.5 7 10 4-1.5 7-5.6 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg></div><div><b>Support lokal 24/7</b><span>Tim NOC dan teknisi di Majalengka.</span></div></div>
+    </div>
+  </div>
+
+  <div class="scene" id="s4">
+    <p class="kicker" data-a="0.1">Coverage area</p>
+    <h2 data-a="0.2">Sudah sampai<br><span class="grad">Majalengka</span>?</h2>
+    <p class="sub" data-a="0.35">Melayani Majalengka dan sekitarnya. Cek ketersediaan ODP di lokasi Anda lewat WhatsApp.</p>
+    <div class="mapwrap">
+      <div class="pin"><div class="ring" id="ring1"></div><div class="ring" id="ring2"></div><div class="ring" id="ring3"></div><div class="core"></div></div>
+      <div class="coord">Cicurug · Cigasong · Jatiwangi · Kadipaten</div>
+    </div>
+  </div>
+
+  <div class="scene" id="s5">
+    <p class="kicker" data-a="0.1">Penawaran terbatas</p>
+    <h2 data-a="0.2">Daftar sekarang.</h2>
+    <p class="sub" data-a="0.3" style="margin-top:18px">Promo 15 Mbps · Rp100.000/bulan · Unlimited tanpa FUP</p>
+    <div style="margin-top:30px" data-a="0.45"><div class="wa">0822-4933-7310</div><div class="web">alineanetwork.id</div></div>
+    <div class="qrbox" data-a="0.6">
+      <div class="q"><img src="assets/qr-wa.png" alt="QR WhatsApp"></div>
+      <div class="qt"><b>Scan untuk daftar</b><br>Chat admin Alinea<br>Promo akhir tahun 2026</div>
+    </div>
+    <div class="powered" data-a="0.8">
+      <div class="lbl">Powered by<b>PT. Sinergi Multidata Utama</b></div>
+      <div class="smu"><img src="assets/smu-logo.svg" alt="PT Sinergi Multidata Utama"></div>
+    </div>
+    <p class="fine" data-a="0.9">Promo berlaku selama periode akhir tahun dan selama area terjangkau. Syarat &amp; ketentuan berlaku.</p>
+  </div>
+</div>
+<script>
+const qs = new URLSearchParams(location.search);
+const V = Math.max(1, Math.min(5, +(qs.get('v') || 1)));
+const stage = document.getElementById('stage');
+stage.className = 'v' + V;
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+const smooth=(a,b,x)=>{const t=clamp((x-a)/(b-a),0,1);return t*t*(3-2*t)};
+const easeOut=x=>1-Math.pow(1-clamp(x,0,1),3);
+const fmt=n=>Math.round(n).toLocaleString('id-ID');
+
+const HERO = {
+1: `<p class="kicker" data-a="0.1">15 Mbps · Fiber optik</p>
+<h1 data-a="0.2">Internet <span class="grad">ngebut</span>,<br>stabil, tanpa drama.</h1>
+<div class="speedrow">
+  <div class="speedbig" data-a="0.45"><b id="num1">0</b><em>Mbps<small>unlimited<br>simetris</small></em></div>
+  <div class="pricecard" data-a="0.6"><small>Harga promo</small><strong>Rp100.000</strong><em>per bulan · tanpa FUP</em></div>
+</div>`,
+2: `<p class="kicker" data-a="0.1">Penawaran akhir tahun</p>
+<h1 data-a="0.2">Harga turun,<br>koneksi <span class="grad">naik</span>.</h1>
+<div class="bigprice" data-a="0.45"><small>Rp</small><b>100.000</b><em>/bln</em></div>
+<div class="speed-pill" data-a="0.7"><span class="dot"></span><b>15 Mbps</b> Unlimited tanpa FUP</div>`,
+3: `<p class="kicker" data-a="0.1">15 Mbps fiber optik</p>
+<h1 data-a="0.2">Kecepatan yang<br>kerasa <span class="grad">tiap hari</span>.</h1>
+<div class="gaugewrap" data-a="0.4">
+  <svg viewBox="0 0 200 200"><defs><linearGradient id="gv" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#a855f7"/><stop offset=".52" stop-color="#34f5c5"/><stop offset="1" stop-color="#22d3ee"/></linearGradient><filter id="gl"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <circle cx="100" cy="100" r="82" fill="none" stroke="rgba(148,163,184,.14)" stroke-width="11"/>
+  <circle id="arc" cx="100" cy="100" r="82" fill="none" stroke="url(#gv)" stroke-width="11" stroke-linecap="round" stroke-dasharray="386 515" transform="rotate(-212 100 100)" filter="url(#gl)"/>
+  ${Array.from({length:21},(_,i)=>{const a=(-212+i*15.4)*Math.PI/180,r1=66,r2=i%5===0?58:62;return `<line x1="${100+r1*Math.cos(a)}" y1="${100+r1*Math.sin(a)}" x2="${100+r2*Math.cos(a)}" y2="${100+r2*Math.sin(a)}" stroke="rgba(148,163,184,${i%5===0?.5:.22})" stroke-width="${i%5===0?2:1.2}"/>`}).join('')}
+  <line id="needle" x1="100" y1="100" x2="100" y2="42" stroke="#eafffb" stroke-width="2.4" stroke-linecap="round" transform="rotate(-212 100 100)"/>
+  <circle cx="100" cy="100" r="6" fill="#34f5c5" filter="url(#gl)"/></svg>
+  <div class="gcenter"><b id="num3">0</b><span>MBPS</span></div>
+</div>
+<div class="pricebar" data-a="0.7"><div><b>Rp100.000</b> <span>/bulan</span></div><div class="sp">15 Mbps</div></div>`,
+4: `<p class="kicker" data-a="0.1">Untuk rumah &amp; usaha</p>
+<h1 data-a="0.2">Satu koneksi,<br><span class="grad">semua online</span>.</h1>
+<div class="house" data-a="0.4">
+  <svg viewBox="0 0 600 420" fill="none"><defs><linearGradient id="hvg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#34f5c5"/><stop offset="1" stop-color="#a855f7"/></linearGradient><filter id="hgl"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+  <path id="hpath" d="M110 210 300 78l190 132v160a14 14 0 0 1-14 14H124a14 14 0 0 1-14-14z" pathLength="1" stroke="url(#hvg)" stroke-width="5" stroke-linejoin="round" stroke-dasharray="1" stroke-dashoffset="1" filter="url(#hgl)"/>
+  <path d="M152 392V238l148-102 148 102v154" stroke="rgba(148,163,184,.25)" stroke-width="2" stroke-dasharray="6 8"/>
+  <rect x="268" y="286" width="64" height="106" rx="6" stroke="rgba(148,163,184,.5)" stroke-width="2.5"/>
+  <g stroke="#34f5c5" stroke-width="4" stroke-linecap="round" filter="url(#hgl)"><path d="M268 150a46 46 0 0 1 64 0"/><path d="M252 132a70 70 0 0 1 96 0" opacity=".68"/><path d="M236 114a94 94 0 0 1 128 0" opacity=".4"/></g>
+  <g fill="#0c1321" stroke="rgba(52,245,197,.55)" stroke-width="2.5"><rect x="118" y="196" width="104" height="66" rx="10"/><rect x="378" y="196" width="104" height="66" rx="10"/><rect x="192" y="330" width="72" height="46" rx="9"/><rect x="336" y="330" width="72" height="46" rx="9"/></g></svg>
+</div>
+<div class="pricebar" data-a="0.7"><div><b>Rp100.000</b> <span>/bulan</span></div><div class="sp">15 Mbps</div></div>`,
+5: `<p class="kicker" data-a="0.1">Promo akhir tahun</p>
+<h1 data-a="0.2">Tutup tahun dengan<br><span class="grad">koneksi baru</span>.</h1>
+<div class="pricepanel" data-a="0.45"><small>Harga spesial akhir tahun</small><b>Rp100.000<span style="font-size:34px;color:#93a4bd">/bln</span></b><div class="desc">Paket <b style="display:inline;font-size:24px;color:#fbbf24">15 Mbps</b> · Unlimited tanpa FUP · Termasuk ONU</div></div>`
+};
+document.getElementById('s2').innerHTML = HERO[V];
+
+// ---------- canvas background ----------
+const c = document.getElementById('bg'), x = c.getContext('2d');
+x.scale(2, 2);
+const P = [];
+let seed = 20261217 + V * 97;
+function rnd(){ seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+for (let i=0;i<70;i++) P.push({x:rnd()*1080,y:rnd()*1920,r:rnd()*2.2+0.6,s:rnd()*10+4,a:rnd()*.5+.15,ph:rnd()*6.28});
+const conf = []; for (let i=0;i<80;i++) conf.push({x:rnd()*1080,y:rnd()*1920,r:rnd()*4+1.5,s:rnd()*8+5,a:rnd()*.5+.15,ph:rnd()*6.28,c:['#fbbf24','#34f5c5','#22d3ee','#a855f7'][Math.floor(rnd()*4)]});
+const bursts = [{x:820,y:330,t:1.2,c:'#fbbf24'},{x:250,y:560,t:3.0,c:'#34f5c5'},{x:760,y:700,t:5.2,c:'#a855f7'},{x:180,y:300,t:7.0,c:'#fbbf24'}];
+
+function glow(gx,gy,gr,col,al){
+  const g=x.createRadialGradient(gx,gy,0,gx,gy,gr);
+  g.addColorStop(0,col.replace('ALPHA',al)); g.addColorStop(1,col.replace('ALPHA','0'));
+  x.fillStyle=g; x.fillRect(gx-gr,gy-gr,gr*2,gr*2);
+}
+function draw(t){
+  x.clearRect(0,0,1080,1920);
+  x.fillStyle='#05070d'; x.fillRect(0,0,1080,1920);
+  const drift=Math.sin(t*.25)*40, drift2=Math.cos(t*.2)*50;
+  if(V===5){
+    glow(540,180,760,'rgba(251,191,36,ALPHA)',.30);
+    glow(880,700,520,'rgba(34,211,238,ALPHA)',.16);
+    glow(180,1100,560,'rgba(168,85,247,ALPHA)',.15);
+  } else if(V===2){
+    glow(120+drift,240,620,'rgba(34,211,238,ALPHA)',.25);
+    glow(980+drift2,820,600,'rgba(168,85,247,ALPHA)',.22);
+    const y0=760+Math.sin(t*.35)*16;
+    x.save(); x.translate(540,y0); x.rotate(-10*Math.PI/180);
+    const lg=x.createLinearGradient(-700,0,700,0); lg.addColorStop(0,'#22d3ee'); lg.addColorStop(.5,'#34f5c5'); lg.addColorStop(1,'#a855f7');
+    x.globalAlpha=.16; x.fillStyle=lg; x.fillRect(-800,-380,1600,760); x.globalAlpha=1;
+    x.restore();
+  } else {
+    glow(120+drift,320,660,'rgba(14,116,144,ALPHA)',.42);
+    glow(980+drift2,760,620,'rgba(109,40,217,ALPHA)',.34);
+    glow(520,1600,640,'rgba(15,118,110,ALPHA)',.24);
+  }
+  // grid
+  x.strokeStyle='rgba(34,211,238,.045)'; x.lineWidth=1;
+  for(let gx=40;gx<1080;gx+=64){x.beginPath();x.moveTo(gx,0);x.lineTo(gx,1920);x.stroke()}
+  for(let gy=0;gy<1920;gy+=64){x.beginPath();x.moveTo(0,gy);x.lineTo(1080,gy);x.stroke()}
+  // particles
+  P.forEach(p=>{
+    const yy=(p.y - t*p.s*4) % 1980; const y2=yy<0?yy+1980:yy;
+    const xx=p.x+Math.sin(t*.4+p.ph)*18;
+    x.globalAlpha=p.a*(0.55+0.45*Math.sin(t*1.2+p.ph));
+    x.fillStyle= V===5?'#fbbf24':'#34f5c5';
+    x.beginPath();x.arc(xx,y2,p.r,0,6.283);x.fill();
+  });
+  x.globalAlpha=1;
+  if(V===2){
+    conf.forEach(p=>{
+      const yy=(p.y + t*p.s*14) % 1980; const y2=yy<0?yy+1980:yy;
+      const xx=p.x+Math.sin(t*.6+p.ph)*30;
+      x.globalAlpha=p.a; x.fillStyle=p.c; x.save(); x.translate(xx,y2); x.rotate(t*.8+p.ph); x.fillRect(-p.r/2,-p.r,p.r,p.r*2); x.restore();
+    });
+    x.globalAlpha=1;
+  }
+  if(V===5){
+    bursts.forEach(b=>{
+      const age=((t-b.t)%9+9)%9; if(age>3.2) return;
+      const rr=age*210; const al=Math.max(0,1-age/3.2);
+      x.globalAlpha=al; x.strokeStyle=b.c; x.lineWidth=2.4;
+      for(let i=0;i<16;i++){const a=i*Math.PI/8+age*.25; x.beginPath(); x.moveTo(b.x+Math.cos(a)*rr*.45,b.y+Math.sin(a)*rr*.45); x.lineTo(b.x+Math.cos(a)*rr,b.y+Math.sin(a)*rr); x.stroke();}
+      x.globalAlpha=1;
+    });
+  }
+  if(V===3){
+    x.save(); x.translate(540,880); x.rotate(t*.06);
+    for(let i=0;i<4;i++){x.strokeStyle=`rgba(52,245,197,${.05+i*.02})`;x.lineWidth=2;x.beginPath();x.arc(0,0,260+i*90,0,6.283);x.stroke();}
+    x.restore();
+  }
+}
+
+// ---------- timeline ----------
+const SC = [
+  {el:document.getElementById('s1'),a:0,b:6},
+  {el:document.getElementById('s2'),a:6,b:16},
+  {el:document.getElementById('s3'),a:16,b:25},
+  {el:document.getElementById('s4'),a:25,b:32},
+  {el:document.getElementById('s5'),a:32,b:40},
+];
+const els = SC.map(s=>({...s, items:[...s.el.querySelectorAll('[data-a]')]}));
+
+function renderFrame(t){
+  draw(t);
+  els.forEach(s=>{
+    const op=Math.min(smooth(s.a,s.a+.7,t), 1-smooth(s.b-.7,s.b,t));
+    s.el.style.opacity=op;
+    if(op<=0.001) return;
+    const local=t-s.a;
+    s.items.forEach(el=>{
+      const d=+el.dataset.a;
+      const p=easeOut((local-d)/.7);
+      el.style.opacity=p;
+      el.style.transform=`translateY(${(1-p)*38}px)`;
+    });
+  });
+  const local2=t-6;
+  if(V===1&&t>6&&t<16){ const n=document.getElementById('num1'); if(n) n.textContent=Math.round(easeOut((local2-.4)/1.2)*15); }
+  if(V===3&&t>6&&t<16){
+    const p=easeOut((local2-.4)/1.5);
+    const arc=document.getElementById('arc'), nd=document.getElementById('needle'), n=document.getElementById('num3');
+    if(arc) arc.setAttribute('stroke-dashoffset', String(386*(1-p*.75)));
+    if(nd) nd.setAttribute('transform',`rotate(${-212+p*.75*270} 100 100)`);
+    if(n) n.textContent=Math.round(p*15);
+  }
+  if(V===4&&t>6&&t<16){
+    const p=easeOut((local2-.3)/2.0); const hp=document.getElementById('hpath'); if(hp) hp.setAttribute('stroke-dashoffset',String(1-p));
+  }
+  if(V===5){
+    const ph=t*2.2;
+    [1,2,3].forEach(i=>{const r=document.getElementById('ring'+i);if(!r)return;const p=((ph+i*.33)%1);r.style.width=r.style.height=(60+p*240)+'px';r.style.opacity=String((1-p)*.6);});
+  }
+  if(t>24.5){
+    const ph=(t*1.1)%1;
+    [1,2,3].forEach(i=>{const r=document.getElementById('ring'+i);if(!r)return;const p=((ph+i*.33)%1);r.style.width=r.style.height=(60+p*260)+'px';r.style.opacity=String((1-p)*.55);});
+  }
+}
+window.renderFrame=renderFrame;
+window.__ready=false;
+Promise.all([...document.images].map(im=>im.complete?null:new Promise(r=>{im.onload=r;im.onerror=r}))).then(()=>{document.fonts.ready.then(()=>{window.__ready=true;renderFrame(0);});});
+</script>
+</body>
+</html>

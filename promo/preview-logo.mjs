@@ -1,0 +1,10 @@
+import puppeteer from 'puppeteer-core';
+const b=await puppeteer.launch({executablePath:'/bin/google-chrome',headless:'new',args:['--no-sandbox','--disable-dev-shm-usage','--allow-file-access-from-files','--font-render-hinting=none']});
+const p=await b.newPage(); await p.setViewport({width:794,height:1123,deviceScaleFactor:2});
+await p.goto('file:///root/alinea/promo/brochure.html?v=1',{waitUntil:'networkidle0'});
+await p.evaluate(()=>{document.querySelectorAll('img.brand').forEach(i=>i.src='/root/alinea/brand/square/alinea-logo-square-dark-tight.svg')});
+await new Promise(r=>setTimeout(r,400));
+await p.screenshot({path:'/tmp/header-square.png',clip:{x:0,y:0,width:794,height:200}});
+const m=await p.evaluate(()=>{const i=document.querySelector('img.brand');const r=i.getBoundingClientRect();return {w:r.width,h:r.height}});
+console.log(m);
+await b.close();
