@@ -20,12 +20,14 @@ Semua teks pada logo sudah menjadi path, jadi tidak bergantung pada font.
 | `logo.svg` | Logo resmi untuk latar terang, vektor, latar transparan |
 | `logo-dark.svg` | Varian untuk latar gelap (bagian abu-abu diterangkan) |
 | `logo-animated.svg` | Varian gelap + aura berdenyut dan kilau berkala |
-| `logo-mark.svg` | Simbol saja, latar transparan |
+| `logo-mark.svg` / `logo-square.svg` | Simbol saja (square), latar transparan, tanpa teks/latar kartu |
 | `logo.png` | Ekspor PNG 3000 px, latar transparan |
 | `logo.pdf` | Ekspor PDF vektor, 1 halaman |
-| `logo-mark.png` | Simbol 1024 px |
-| `icon.svg` | Master ikon aplikasi/favicon 512 px |
-| `source-logo.jpg` | Foto sumber dari Google Maps |
+| `logo-mark.png` / `logo-square.png` | Simbol 1024 px, latar transparan |
+| `icon.svg` | Ikon/favicon 512 px, hanya simbol, latar transparan |
+| `sinergi-logo.png` | Logo PT Sinergi Multidata Utama, latar transparan |
+| `source-logo.jpg` | Foto logo Alinea dari Google Maps |
+| `source-sinergi.png` | Foto logo Sinergi dari Google Maps |
 
 Berkas siap pakai juga tersedia di `public/assets/` dan dapat diakses langsung dari situs:
 
@@ -34,6 +36,8 @@ Berkas siap pakai juga tersedia di `public/assets/` dan dapat diakses langsung d
 - <https://alineanetwork.id/assets/logo.pdf>
 - <https://alineanetwork.id/assets/logo-animated.svg>
 - <https://alineanetwork.id/assets/logo-mark.png>
+- <https://alineanetwork.id/assets/logo-square.svg>
+- <https://alineanetwork.id/assets/sinergi-logo.png>
 
 ## Catatan animasi
 

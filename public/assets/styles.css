@@ -184,7 +184,7 @@ ul { padding: 0; list-style: none; }
 }
 .site-header.is-scrolled { background: rgba(5, 7, 13, 0.9); border-color: rgba(148, 163, 184, 0.14); }
 .nav-wrap { display: flex; align-items: center; gap: 28px; height: 76px; }
-.brand img { width: 160px; height: auto; }
+.brand img { width: 176px; height: auto; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
 .nav a {
   padding: 9px 13px; border-radius: 9px; font-size: 0.86rem; color: var(--muted);
@@ -238,6 +238,18 @@ ul { padding: 0; list-style: none; }
 .stat span { font-size: 0.72rem; color: var(--muted-2); }
 .supported { margin-top: 26px; font-size: 0.74rem; color: var(--muted-2); }
 .supported strong { color: var(--muted); font-weight: 600; }
+.powered { display: flex; align-items: center; gap: 12px; margin-top: 22px; flex-wrap: wrap; }
+.powered-label { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted-2); }
+.powered-chip {
+  display: inline-flex; align-items: center; padding: 6px 10px;
+  background: #f2f6fb; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 10px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.powered-chip:hover { transform: translateY(-1px); box-shadow: 0 10px 26px rgba(37, 170, 226, 0.2); }
+.powered-chip img { display: block; width: 108px; height: auto; }
+.powered--footer { margin-top: 18px; }
+.powered--footer .powered-chip img { width: 124px; }
 
 /* network visual */
 .hero-visual { display: flex; justify-content: center; }
@@ -811,6 +823,8 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
   .invoice-amount { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; }
   .footer-brand img { width: 160px; }
+  .powered { margin-top: 18px; }
+  .powered--footer .powered-chip img { width: 112px; }
   .dash-tabs { gap: 0; }
   .dash-tab { padding: 9px 11px; }
   .modal-actions { justify-content: stretch; }
@@ -822,7 +836,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
   /* header lebih ringkas */
   .nav-wrap { height: 64px; }
   .nav.is-open { top: 64px; }
-  .brand img { width: 132px; }
+  .brand img { width: 144px; }
   .hamburger { width: 44px; height: 44px; }
 
   /* judul utama: beri ruang descender */

@@ -141,13 +141,17 @@ c11 -11 20 -29 20 -40 0 -18 -7 -20 -60 -20 -55 0 -60 2 -60 22 0 52 62 76
 37 6 3 -5 21 -9 40 -9 l34 0 0 161 0 160 -37 -3 -38 -3 -5 -118 c-5 -124 -10
 -137 -56 -137 -44 0 -54 28 -54 148 l0 112 -33 0 c-19 0 -37 -3 -40 -7z"/>
     <clipPath id="clip-mark"><rect x="0" y="0" width="615" height="590"/></clipPath>
+    <clipPath id="clip-word"><rect x="615" y="0" width="876" height="517"/></clipPath>
     <clipPath id="clip-tag"><rect x="615" y="517" width="876" height="73"/></clipPath>
   </defs>
   <g clip-path="url(#clip-mark)">
-    <g transform="translate(0 590) scale(.1 -.1)" fill="#dbe7f7" stroke="#dbe7f7" stroke-width="18" stroke-linejoin="round"><use href="#a-gray"/></g>
+    <g transform="translate(0 590) scale(.1 -.1)" fill="#dbe7f7"><use href="#a-gray"/></g>
+  </g>
+  <g clip-path="url(#clip-word)">
+    <g transform="translate(0 590) scale(.1 -.1)" fill="#dbe7f7"><use href="#a-gray"/></g>
   </g>
   <g clip-path="url(#clip-tag)">
-    <g transform="translate(0 590) scale(.1 -.1)" fill="#93a4bc" stroke="#93a4bc" stroke-width="18" stroke-linejoin="round"><use href="#a-gray"/></g>
+    <g transform="translate(0 590) scale(.1 -.1)" fill="#93a4bc"><use href="#a-gray"/></g>
   </g>
-  <g transform="translate(0 590) scale(.1 -.1)" fill="#25aae2" stroke="#25aae2" stroke-width="18" stroke-linejoin="round"><use href="#a-blue"/></g>
+  <g transform="translate(0 590) scale(.1 -.1)" fill="#25aae2"><use href="#a-blue"/></g>
 </svg>
