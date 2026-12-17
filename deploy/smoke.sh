@@ -38,6 +38,26 @@ grep -q '"areas"' /tmp/alinea-cov.json && echo "  ok   coverage payload" || { ec
 
 code=$(curl -sS -o /tmp/alinea-map.json -w '%{http_code}' "$BASE/api/coverage/map")
 check "GET /api/coverage/map" 200 "$code"
+if python3 - <<'PY'
+import json
+d = json.load(open('/tmp/alinea-map.json'))
+areas = {a['name']: a for a in d['areas']}
+ok = len(areas) == 89 and len(d['pops']) == 10
+ok = ok and all(-7.15 <= a['lat'] <= -6.5 and 108.0 <= a['lng'] <= 108.45 for a in d['areas'])
+# Titik desa yang sebelumnya jauh dari posisi sebenarnya.
+ok = ok and 108.32 <= areas['Leuwimunding']['lng'] <= 108.37
+ok = ok and 108.34 <= areas['Cikijing']['lng'] <= 108.39
+ok = ok and -6.81 <= areas['Rajagaluh']['lat'] <= -6.76
+ok = ok and -6.86 <= areas['Babakan Jawa']['lat'] <= -6.83
+ok = ok and 108.27 <= areas['Cengal']['lng'] <= 108.31
+ok = ok and -6.72 <= areas['Salawana']['lat'] <= -6.68
+raise SystemExit(0 if ok else 1)
+PY
+then echo "  ok   titik coverage terkoreksi"; pass=$((pass+1)); else echo "  FAIL titik coverage terkoreksi"; fail=$((fail+1)); fi
+
+code=$(curl -sS -o /tmp/alinea-check.json -w '%{http_code}' "$BASE/api/coverage/check?lat=-6.7407&lng=108.3459")
+check "GET /api/coverage/check" 200 "$code"
+grep -q '"status":"available"' /tmp/alinea-check.json && echo "  ok   cek titik Leuwimunding" || { echo "  FAIL cek titik Leuwimunding"; fail=$((fail+1)); }
 
 code=$(curl -sS -o /tmp/alinea-lg.json -w '%{http_code}' "$BASE/api/looking-glass")
 check "GET /api/looking-glass" 200 "$code"

@@ -451,7 +451,7 @@ function addCoverageLayers() {
     const marker = L.marker([pop.lat, pop.lng], { icon: markerIcon('available', 'is-pop') })
       .addTo(map)
       .bindPopup(
-        `<strong>${esc(pop.name)}</strong><span>${esc(pop.role || 'POP')} · uplink ${esc(pop.uplink || '—')}</span><br><span>Radius layanan ${esc(pop.radiusKm)} km · hingga ${esc(pop.maxMbps)} Mbps</span><br><span>${esc(pop.address || '')}</span>`,
+        `<strong>${esc(pop.name)}</strong><span>${esc(pop.role || 'POP')} · uplink ${esc(pop.uplink || '—')}</span><br><span>Radius indikatif ${esc(pop.radiusKm)} km · hingga ${esc(pop.maxMbps)} Mbps</span><br><span>${esc(pop.address || '')}</span>`,
       );
     marker.bindTooltip(pop.name, { direction: 'top', offset: [0, -12] });
   }
@@ -584,18 +584,24 @@ function renderCoverageCheck(result) {
     )
     .join('');
   box.classList.add('is-shown');
+  const nearestAreaLine = result.nearestArea
+    ? `${esc(result.nearestArea.name)} · ${esc(result.nearestArea.distanceKm)} km (${esc(statusLabel(result.nearestArea.status))})`
+    : '—';
+  const nearestPopLine = result.nearestPop
+    ? `${esc(result.nearestPop.name)} · ${esc(result.nearestPop.distanceKm)} km`
+    : '—';
   box.innerHTML = `
     <div class="status-card is-${cls}">
       <h4>${esc(result.label)}</h4>
-      <p>${result.status === 'available' ? 'Lokasi Anda berada dalam radius layanan POP terdekat. Ajukan survey untuk konfirmasi ODP.' : result.status === 'survey' ? 'Lokasi Anda berada di area transisi. Perlu survey singkat untuk memastikan ketersediaan.' : 'Lokasi Anda belum masuk radius layanan. Kirim permintaan agar kami pertimbangkan ekspansi jaringan.'}</p>
-      <div class="status-line"><span>POP terdekat</span><strong>${esc(result.nearestPop?.name || '—')}</strong></div>
-      <div class="status-line"><span>Jarak</span><strong>${esc(result.nearestPop?.distanceKm ?? '—')} km</strong></div>
+      <p>${result.status === 'available' ? 'Lokasi Anda berada dekat area layanan yang sudah tersedia. Ajukan survey untuk konfirmasi titik ODP.' : result.status === 'survey' ? 'Lokasi Anda berada di area transisi. Perlu survey singkat untuk memastikan ketersediaan ODP.' : 'Lokasi Anda belum masuk jangkauan area layanan. Kirim permintaan agar kami pertimbangkan ekspansi jaringan.'}</p>
+      <div class="status-line"><span>Area terdekat</span><strong>${nearestAreaLine}</strong></div>
+      <div class="status-line"><span>POP terdekat</span><strong>${nearestPopLine}</strong></div>
       <div class="status-line"><span>Estimasi kecepatan</span><strong>${result.speedMbps ? `hingga ${esc(result.speedMbps)} Mbps` : '—'}</strong></div>
       ${nearby ? `<div style="margin-top:10px;display:grid;gap:8px"><span class="cov-meta">Area di sekitar lokasi</span>${nearby}</div>` : ''}
     </div>`;
   if (result.nearestPop) {
     const area = $('#survey-area');
-    if (area) area.value = result.nearbyAreas?.[0]?.name || result.nearestPop.name;
+    if (area) area.value = result.nearestArea?.name || result.nearbyAreas?.[0]?.name || result.nearestPop.name;
     const lat = $('#survey-lat');
     const lng = $('#survey-lng');
     if (lat) lat.value = '';
