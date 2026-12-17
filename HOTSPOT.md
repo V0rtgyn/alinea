@@ -18,6 +18,7 @@ pengelolaan pool voucher, deployment MikroTik, keamanan, dan operasional.
 | Logika bisnis | `lib/hotspot/service.js` | Order, rekonsiliasi, callback, fulfillment |
 | Pool voucher | `lib/hotspot/store.js` + `data/hotspot/` | Stok voucher, assignment atomik, order |
 | Pembayaran | `lib/hotspot/tristanpay.js` | TristanPay QRIS (`pay.tristan.center`; sandbox/live/mock) |
+| Dashboard voucher | `public/hotspot-admin/` | Kelola stok, impor kode, pantau order (`voucher.alineanetwork.id`) |
 | Build | `scripts/build-hotspot.js` | Menyatukan HTML/CSS/JS/logo menjadi satu berkas |
 | Impor | `scripts/import-vouchers.js` | Impor voucher hasil ekspor RLRadius |
 | Router | `deploy/hotspot/walled-garden.rsc` | Izinkan portal + API sebelum login |
@@ -93,6 +94,22 @@ PENDING -> FAILED
 
 ---
 
+### 2.4 Dashboard voucher
+
+Operator membuka `https://voucher.alineanetwork.id`, login dengan
+`HOTSPOT_ADMIN_TOKEN`, lalu dapat:
+
+- melihat stok per paket dan sisa set yang bisa dijual;
+- mengimpor kode (tempel teks/CSV atau unggah via API), menambah satu kode,
+  mencari/memfilter, menyalin, menghapus kode yang belum terjual;
+- mengekspor pool ke CSV;
+- memantau order QRIS dan memenuhi order `PAID` yang menunggu stok.
+
+Dashboard memakai cookie sesi HttpOnly; token tidak disimpan di browser.
+Semua mutasi dari cookie wajib same-origin.
+
+---
+
 ## 3. Arsitektur & berkas
 
 ```
@@ -107,6 +124,11 @@ public/hotspot/
 ├── index.html   # markup portal
 ├── hotspot.css  # gaya
 └── hotspot.js   # logika frontend (tanpa dependensi)
+
+public/hotspot-admin/   # dashboard voucher (voucher.alineanetwork.id)
+├── index.html
+├── admin.css
+└── admin.js
 
 scripts/
 ├── build-hotspot.js    # public/hotspot -> deploy/hotspot/login.html
@@ -186,7 +208,8 @@ Diambil dari `.env.example`. Nilai rahasia hanya di server.
 | `HOTSPOT_BRAND_NAME` | `Alinea Hotspot` | Nama pada halaman |
 | `HOTSPOT_BRAND_TAGLINE` | `Internet cepat, bayar pakai QRIS.` | Tagline |
 | `HOTSPOT_PUBLIC_URL` | `https://alineanetwork.id` | Basis URL publik; dipakai callback/return URL dan default build |
-| `HOTSPOT_ADMIN_TOKEN` | kosong | Bearer token admin. Kosong = endpoint admin 404 |
+| `HOTSPOT_ADMIN_TOKEN` | kosong | Bearer token admin + login dashboard. Kosong = endpoint admin 404 |
+| `HOTSPOT_ADMIN_HOST` | `voucher.alineanetwork.id` | Host yang menyajikan dashboard voucher di `/` |
 | `HOTSPOT_ORDER_TTL_MIN` | `30` | Masa berlaku pembayaran (menit) |
 | `HOTSPOT_ALLOWED_ORIGINS` | `*` | Origin yang boleh memanggil API, pisahkan koma |
 | `HOTSPOT_DATA_DIR` | `$DATA_DIR/hotspot` | Opsional; lokasi data runtime |
@@ -204,6 +227,8 @@ Catatan:
 - `DATA_DIR` default `./data`; pool berada di `data/hotspot/`.
 - Ganti `HOTSPOT_ADMIN_TOKEN` dengan string acak minimal 24 karakter, misalnya
   `openssl rand -hex 24`.
+- Dashboard juga bisa dibuka di `https://<domain-utama>/hotspot-admin/` untuk
+  masa transisi DNS; produksi sebaiknya memakai `HOTSPOT_ADMIN_HOST`.
 
 ---
 
@@ -382,7 +407,70 @@ Respons:
 }
 ```
 
-### 6.9 `POST /api/hotspot/dev/mock-pay/{id}` (admin, mock)
+### 6.9 Dashboard admin & sesi
+
+Dashboard statis ada di `public/hotspot-admin/`, disajikan di host
+`HOTSPOT_ADMIN_HOST` (default `voucher.alineanetwork.id`) dan tetap tersedia di
+`/hotspot-admin/` pada domain utama.
+
+Login memakai `HOTSPOT_ADMIN_TOKEN`. Setelah berhasil, server mengirim cookie
+`alinea_hs_admin` (HttpOnly, SameSite=Strict, 12 jam) yang ditandatangani HMAC
+dengan `SESSION_SECRET` (fallback: token admin). Rotasi token admin otomatis
+membatalkan semua sesi dashboard.
+
+| Endpoint | Keterangan |
+|---|---|
+| `POST /api/hotspot/admin/login` | Body `{"token":"..."}`; `200` + `Set-Cookie`, `401` bila salah |
+| `POST /api/hotspot/admin/logout` | Hapus cookie sesi |
+| `GET /api/hotspot/admin/session` | `{"ok":true,"authenticated":true,"mode":"cookie"}` |
+
+Bearer token tetap diterima untuk seluruh endpoint admin (curl/otomasi).
+Mutasi berbasis cookie wajib same-origin (`Origin` harus cocok dengan host).
+Rate limit login 12/menit per IP.
+
+### 6.10 `GET /api/hotspot/admin/overview`
+
+Ringkasan untuk dashboard: status pembayaran, stok, jumlah order, dan daftar
+paket dengan `quantity`, `unitPrice`, `vouchers`, serta `sets`
+(`floor(vouchers / quantity)`).
+
+### 6.11 `GET /api/hotspot/admin/vouchers`
+
+Query: `status` (`available`/`sold`), `profile`, `q` (kode/batch),
+`limit` (maks 1000, default 200), `offset`.
+
+```json
+{
+  "ok": true,
+  "vouchers": [
+    { "code": "A3K7BX9P", "profile": "1JAM", "status": "available", "batch": "rlradius-2026-12", "orderId": null, "importedAt": "2026-12-17T12:00:00.000Z", "soldAt": null }
+  ],
+  "counts": { "total": 12, "available": 9, "sold": 3 },
+  "profiles": ["1JAM", "3JAM", "1HARI", "7HARI"]
+}
+```
+
+`POST /api/hotspot/admin/vouchers` menambah satu kode
+(`{"code":"A3K7BX9P","profile":"1JAM","price":2000}`), `409` bila duplikat.
+
+`DELETE /api/hotspot/admin/vouchers/{code}` menghapus voucher yang belum
+terjual; voucher `sold` dilindungi (`409`).
+
+### 6.12 `GET /api/hotspot/admin/orders`
+
+Query: `status` (`PENDING`/`PAID`/`EXPIRED`/`FAILED`), `q` (id/nama/nomor/ref),
+`limit` (maks 500, default 100), `offset`. Setiap order menyertakan
+`voucherCodes`, `quantity`, dan `fulfillment`.
+
+`POST /api/hotspot/admin/orders/{id}/assign` memenuhi order `PAID` yang masih
+menunggu stok (idempoten; `409`/`404` bila tidak memungkinkan).
+
+### 6.13 `GET /api/hotspot/admin/export`
+
+Unduh CSV pool voucher (`code,profile,status,batch,price,order_id,imported_at,sold_at`).
+Query opsional `status`.
+
+### 6.14 `POST /api/hotspot/dev/mock-pay/{id}` (admin, mock)
 
 Hanya aktif bila `TRISTANPAY_MODE=mock`. Menandai order lunas tanpa gateway.
 
@@ -642,7 +730,9 @@ ada di hasil build, bukan di versi web.
    (`/ip hotspot profile print detail` → `html-directory`, umumnya `hotspot`).
 3. Impor `deploy/hotspot/walled-garden.rsc`.
 4. Pastikan server aktif dan `.env` benar, lalu restart layanan.
-5. Impor voucher dan uji login + pembelian.
+5. Arahkan DNS `voucher.alineanetwork.id` ke server yang sama dan pastikan
+   reverse proxy meneruskan `Host` apa adanya; dashboard tampil di `/`.
+6. Impor voucher lewat dashboard atau CLI, lalu uji login + pembelian.
 
 Panduan langkah demi langkah: [`deploy/hotspot/README.md`](deploy/hotspot/README.md).
 
@@ -686,7 +776,8 @@ berkas `.rsc`.
 | Order ID | `HS-<waktu base36>-<4 hex>`; status publik hanya per ID |
 | Kode voucher | Tidak pernah masuk payload config/stock publik; hanya pada order terkait |
 | Admin | Bearer token, perbandingan timing-safe, 404 bila token kosong |
-| Rate limit | Config 120/menit; order 8/10 menit + 60/jam; status 180/menit |
+| Dashboard | Cookie HttpOnly + SameSite=Strict bertanda tangan HMAC; login rate-limited; mutasi wajib same-origin; token tidak disimpan di browser |
+| Rate limit | Config 120/menit; order 8/10 menit + 60/jam; status 180/menit; login admin 12/menit |
 | CORS | Default `*`; dapat dibatasi via `HOTSPOT_ALLOWED_ORIGINS` |
 | QR proxy | URL hanya dari `order.qrUrl`, hanya http(s), `image/*`, maks 4 MiB, timeout 10 detik |
 | Payload | Body order 8 KiB, callback 32 KiB, import 256 KiB |

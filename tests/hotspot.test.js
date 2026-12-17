@@ -449,3 +449,122 @@ test('webhook EXPIRED terlambat tidak menurunkan order PAID', async () => {
   expect(after.status).toBe('PAID');
   expect(after.voucherCodes).toEqual(before.voucherCodes);
 });
+
+// ---------------- Dashboard admin ----------------
+
+async function callApi(pathname, { method = 'GET', body, headers = {} } = {}) {
+  const url = new URL('http://localhost' + pathname);
+  const options = { method, headers };
+  if (body !== undefined) {
+    options.headers = { 'Content-Type': 'application/json', ...headers };
+    options.body = JSON.stringify(body);
+  }
+  const req = new Request(url, options);
+  const res = await handleHotspotApi(req, url, helpers);
+  let data = null;
+  const type = res.headers.get('content-type') || '';
+  data = type.includes('json') ? await res.json() : await res.text();
+  return { res, data };
+}
+
+function cookieFrom(res) {
+  const header = res.headers.get('set-cookie') || '';
+  const match = header.match(/alinea_hs_admin=([^;]*)/);
+  return match ? `alinea_hs_admin=${match[1]}` : '';
+}
+
+test('login dashboard menolak token salah dan menerima token benar', async () => {
+  const wrong = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { token: 'salah-token' },
+  });
+  expect(wrong.res.status).toBe(401);
+  expect(wrong.data.ok).toBe(false);
+
+  const ok = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { token: 'test-admin-token' },
+  });
+  expect(ok.res.status).toBe(200);
+  expect(ok.data.ok).toBe(true);
+  const cookie = cookieFrom(ok.res);
+  expect(cookie).toContain('alinea_hs_admin=');
+  expect(ok.res.headers.get('set-cookie')).toContain('HttpOnly');
+  expect(ok.res.headers.get('set-cookie')).toContain('SameSite=Strict');
+
+  const session = await callApi('/api/hotspot/admin/session', { headers: { cookie } });
+  expect(session.data.authenticated).toBe(true);
+  expect(session.data.mode).toBe('cookie');
+
+  const tampered = await callApi('/api/hotspot/admin/session', {
+    headers: { cookie: 'alinea_hs_admin=abc.def' },
+  });
+  expect(tampered.data.authenticated).toBe(false);
+});
+
+test('cookie sesi admin mengakses overview, tambah, dan hapus voucher', async () => {
+  const login = await callApi('/api/hotspot/admin/login', {
+    method: 'POST',
+    body: { token: 'test-admin-token' },
+  });
+  const cookie = cookieFrom(login.res);
+
+  const overview = await callApi('/api/hotspot/admin/overview', { headers: { cookie } });
+  expect(overview.res.status).toBe(200);
+  expect(overview.data.packages.map((p) => p.id)).toContain('1jam');
+  expect(overview.data.stock.total).toBeGreaterThan(0);
+
+  const added = await callApi('/api/hotspot/admin/vouchers', {
+    method: 'POST',
+    headers: { cookie, Origin: 'http://localhost' },
+    body: { code: 'UI-ADMIN1', profile: '1HARI', price: 5000 },
+  });
+  expect(added.res.status).toBe(201);
+  expect(added.data.imported).toBe(1);
+
+  // Mutasi cookie dari origin lain ditolak.
+  const foreign = await callApi('/api/hotspot/admin/vouchers', {
+    method: 'POST',
+    headers: { cookie, Origin: 'https://evil.test' },
+    body: { code: 'UI-ADMIN2', profile: '1HARI' },
+  });
+  expect(foreign.res.status).toBe(403);
+
+  const list = await callApi('/api/hotspot/admin/vouchers?q=UI-ADMIN', { headers: { cookie } });
+  expect(list.data.counts.total).toBe(1);
+  expect(list.data.vouchers[0].code).toBe('UI-ADMIN1');
+
+  const removed = await callApi('/api/hotspot/admin/vouchers/UI-ADMIN1', {
+    method: 'DELETE',
+    headers: { cookie, Origin: 'http://localhost' },
+  });
+  expect(removed.res.status).toBe(200);
+  expect(removed.data.removed).toBe(true);
+
+  const sold = (await store.getVouchers()).find((v) => v.status === 'sold');
+  if (sold) {
+    const denied = await callApi(`/api/hotspot/admin/vouchers/${sold.code}`, {
+      method: 'DELETE',
+      headers: { cookie, Origin: 'http://localhost' },
+    });
+    expect(denied.res.status).toBe(409);
+  }
+});
+
+test('endpoint admin tanpa autentikasi tetap 401', async () => {
+  const overview = await callApi('/api/hotspot/admin/overview');
+  expect(overview.res.status).toBe(401);
+  const session = await callApi('/api/hotspot/admin/session');
+  expect(session.data.authenticated).toBe(false);
+});
+
+test('ekspor CSV memuat header dan kode voucher', async () => {
+  const csv = await callApi('/api/hotspot/admin/export', {
+    headers: { Authorization: 'Bearer test-admin-token' },
+  });
+  expect(csv.res.status).toBe(200);
+  expect(csv.res.headers.get('content-type')).toContain('text/csv');
+  const lines = String(csv.data).trim().split('\n');
+  expect(lines[0]).toBe('code,profile,status,batch,price,order_id,imported_at,sold_at');
+  expect(lines.length).toBeGreaterThan(1);
+});

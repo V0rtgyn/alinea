@@ -13,6 +13,8 @@ import { handleHotspotApi } from './lib/hotspot/router.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
+const ADMIN_DIR = path.join(PUBLIC_DIR, 'hotspot-admin');
+const HOTSPOT_ADMIN_HOST = String(process.env.HOTSPOT_ADMIN_HOST || 'voucher.alineanetwork.id').toLowerCase();
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -586,7 +588,41 @@ async function serveIndex() {
   });
 }
 
-async function serveStatic(url) {
+function requestHost(req) {
+  return String(req.headers.get('host') || '')
+    .toLowerCase()
+    .replace(/:\d+$/, '')
+    .replace(/\.$/, '');
+}
+
+function isAdminHost(req) {
+  return requestHost(req) === HOTSPOT_ADMIN_HOST;
+}
+
+// Aset dashboard voucher. Mengembalikan null agar pemanggil lanjut ke static biasa.
+async function serveAdminAsset(pathname) {
+  let rel = pathname.startsWith('/hotspot-admin')
+    ? pathname.slice('/hotspot-admin'.length)
+    : pathname;
+  if (!rel || rel === '/') rel = '/index.html';
+  if (!path.extname(rel)) rel = '/index.html';
+  const filePath = path.normalize(path.join(ADMIN_DIR, rel));
+  if (!filePath.startsWith(ADMIN_DIR + path.sep)) {
+    return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
+  }
+  const file = Bun.file(filePath);
+  if (!(await file.exists())) return null;
+  const ext = path.extname(filePath).toLowerCase();
+  return new Response(file, {
+    headers: {
+      'Content-Type': MIME[ext] || 'application/octet-stream',
+      'Cache-Control': 'no-cache',
+      ...SECURITY_HEADERS,
+    },
+  });
+}
+
+async function serveStatic(url, req) {
   let pathname;
   try {
     pathname = decodeURIComponent(url.pathname);
@@ -594,6 +630,21 @@ async function serveStatic(url) {
     return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
   }
   if (pathname.includes('\0')) return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
+
+  const adminHost = isAdminHost(req);
+  if (pathname === '/hotspot-admin' || pathname.startsWith('/hotspot-admin/')) {
+    if (pathname === '/hotspot-admin') {
+      return new Response(null, {
+        status: 308,
+        headers: { Location: '/hotspot-admin/' + url.search, ...SECURITY_HEADERS },
+      });
+    }
+    const adminRes = await serveAdminAsset(pathname);
+    if (adminRes) return adminRes;
+  } else if (adminHost) {
+    const adminRes = await serveAdminAsset(pathname);
+    if (adminRes) return adminRes;
+  }
   // Aset hotspot dimuat relatif (./hotspot.css), jadi URL harus berakhiran slash.
   if (pathname === '/hotspot') {
     return new Response(null, {
@@ -650,7 +701,7 @@ const server = Bun.serve({
       if (req.method !== 'GET' && req.method !== 'HEAD') {
         return new Response('Method Not Allowed', { status: 405, headers: SECURITY_HEADERS });
       }
-      return await serveStatic(url);
+      return await serveStatic(url, req);
     } catch (error) {
       const status = Number(error?.status) || 500;
       if (status >= 500) console.error('[server]', req.method, url.pathname, error?.stack || error);

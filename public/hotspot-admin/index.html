@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05070d">
+<title>Dashboard Voucher — Alinea Hotspot</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="/admin.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"></div>
+
+<section id="login" class="login-screen" hidden>
+  <div class="login-card">
+    <img class="login-logo" src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network">
+    <p class="kicker">Admin hotspot</p>
+    <h1>Kelola <span class="grad">voucher</span>.</h1>
+    <p class="login-sub">Masuk dengan token admin untuk mengelola stok, impor kode, dan memantau pesanan.</p>
+    <form id="login-form" autocomplete="off">
+      <label for="login-token">Token admin</label>
+      <input id="login-token" name="token" type="password" required minlength="8"
+             placeholder="HOTSPOT_ADMIN_TOKEN" autocomplete="current-password">
+      <button class="btn btn-primary" type="submit" id="login-submit">Masuk</button>
+      <p class="login-error" id="login-error" role="alert" hidden></p>
+    </form>
+    <p class="login-foot">Sesi berlaku 12 jam. Token tidak disimpan di browser.</p>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="topbar">
+    <div class="brand">
+      <img src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network" class="brand-logo">
+      <div class="brand-text">
+        <strong>Voucher Hotspot</strong>
+        <span id="server-time">—</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <div class="pills" id="pills"></div>
+      <button class="btn btn-soft btn-sm" type="button" id="btn-refresh">Muat ulang</button>
+      <button class="btn btn-ghost btn-sm" type="button" id="btn-logout">Keluar</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="stats" id="stats"></section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Stok per paket</h2>
+          <p class="muted">Jumlah set yang bisa dijual = voucher tersedia ÷ jumlah kode per paket.</p>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="packages-table">
+          <thead>
+            <tr><th>Paket</th><th>Profil</th><th>Harga</th><th>Kode / order</th><th>Set tersedia</th><th>Status</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Pool voucher</h2>
+          <p class="muted">Kode dari RLRadius. Hanya voucher belum terjual yang bisa dihapus.</p>
+        </div>
+        <div class="panel-actions">
+          <button class="btn btn-soft btn-sm" type="button" id="btn-import-toggle">Impor massal</button>
+          <button class="btn btn-soft btn-sm" type="button" id="btn-add-one">Tambah satu</button>
+          <a class="btn btn-soft btn-sm" id="btn-export" href="/api/hotspot/admin/export">Ekspor CSV</a>
+        </div>
+      </div>
+
+      <div class="filters">
+        <input type="search" id="f-q" placeholder="Cari kode atau batch…" aria-label="Cari voucher">
+        <select id="f-status" aria-label="Status voucher">
+          <option value="">Semua status</option>
+          <option value="available">Tersedia</option>
+          <option value="sold">Terjual</option>
+        </select>
+        <select id="f-profile" aria-label="Profil voucher">
+          <option value="">Semua profil</option>
+        </select>
+        <button class="btn btn-soft btn-sm" type="button" id="btn-filter">Terapkan</button>
+      </div>
+
+      <form class="import-box" id="import-form" hidden>
+        <div class="import-grid">
+          <label>Teks voucher
+            <textarea id="import-text" rows="5" placeholder="A3K7BX9P&#10;B7M2QX4R&#10;atau: kode,profil,harga"></textarea>
+          </label>
+          <div class="import-side">
+            <label>Profil default
+              <select id="import-profile"></select>
+            </label>
+            <label>Batch
+              <input id="import-batch" placeholder="rlradius-2026-12">
+            </label>
+            <button class="btn btn-primary btn-sm" type="submit" id="import-submit">Impor ke pool</button>
+            <p class="hint">Satu baris satu kode. Format CSV <code>kode,profil,harga</code> juga diterima.</p>
+          </div>
+        </div>
+        <p class="import-result" id="import-result" hidden></p>
+      </form>
+
+      <div class="table-wrap">
+        <table class="table" id="vouchers-table">
+          <thead>
+            <tr><th>Kode</th><th>Profil</th><th>Status</th><th>Batch</th><th>Order</th><th>Diimpor</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-foot">
+        <span class="muted" id="voucher-count">—</span>
+        <button class="btn btn-ghost btn-sm" type="button" id="btn-more" hidden>Muat lebih banyak</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <h2>Pesanan terbaru</h2>
+          <p class="muted">Pantau pembayaran QRIS dan pemenuhan kode voucher.</p>
+        </div>
+        <div class="panel-actions">
+          <select id="o-status" aria-label="Status pesanan">
+            <option value="">Semua status</option>
+            <option value="PAID">PAID</option>
+            <option value="PENDING">PENDING</option>
+            <option value="EXPIRED">EXPIRED</option>
+            <option value="FAILED">FAILED</option>
+          </select>
+          <input type="search" id="o-q" placeholder="Cari order / nama / nomor…" aria-label="Cari pesanan">
+          <button class="btn btn-soft btn-sm" type="button" id="btn-orders">Terapkan</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table" id="orders-table">
+          <thead>
+            <tr><th>Order</th><th>Status</th><th>Paket</th><th>Nominal</th><th>Pembeli</th><th>Kode</th><th>Waktu</th><th></th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span>Alinea Network · Dashboard internal</span>
+      <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">alineanetwork.id</a>
+    </footer>
+  </main>
+</div>
+
+<dialog id="add-dialog" class="dialog">
+  <form method="dialog" id="add-form">
+    <h2>Tambah voucher</h2>
+    <p class="muted">Satu kode manual. Untuk banyak kode sekaligus gunakan panel impor.</p>
+    <label>Kode <input id="add-code" required pattern="[A-Za-z0-9_-]{3,64}" autocomplete="off"></label>
+    <label>Profil <select id="add-profile"></select></label>
+    <label>Harga (opsional) <input id="add-price" type="number" min="0" step="500" placeholder="2000"></label>
+    <div class="dialog-actions">
+      <button class="btn btn-ghost" type="button" id="add-cancel">Batal</button>
+      <button class="btn btn-primary" type="submit" id="add-submit">Simpan</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="/admin.js"></script>
+</body>
+</html>

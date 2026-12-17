@@ -77,7 +77,11 @@ systemctl status alinea-web --no-pager
 
 ## 6. Impor voucher
 
-Voucher dibuat di RLRadius, diekspor ke CSV/Excel, lalu diimpor:
+Voucher dibuat di RLRadius, diekspor ke CSV/Excel, lalu diimpor. Cara termudah
+lewat dashboard `https://voucher.alineanetwork.id` (login dengan
+`HOTSPOT_ADMIN_TOKEN`) → **Impor massal** → tempel daftar kode → pilih profil.
+
+Alternatif CLI di server:
 
 ```bash
 bun scripts/import-vouchers.js vouchers.csv --batch rlradius-2026-12
@@ -93,6 +97,17 @@ Cek stok:
 curl -s -H "Authorization: Bearer $HOTSPOT_ADMIN_TOKEN" \
   https://alineanetwork.id/api/hotspot/stock
 ```
+
+## 6a. Dashboard voucher
+
+Dashboard statis dilayani server Alinea, bukan router. Aktifkan dengan
+`HOTSPOT_ADMIN_HOST=voucher.alineanetwork.id` lalu arahkan DNS subdomain itu ke
+server yang sama. Dashboard juga tetap bisa dibuka di
+`https://alineanetwork.id/hotspot-admin/`.
+
+Fitur: stok per paket, impor massal/tambah satu kode, filter & hapus voucher
+belum terjual, ekspor CSV, daftar order, dan tombol **Penuhi** untuk order
+`PAID` yang menunggu stok.
 
 ## 7. Uji
 

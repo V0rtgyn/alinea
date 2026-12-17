@@ -294,6 +294,46 @@ function main() {
     await mkdir(path.dirname(outPath), { recursive: true });
     await writeFile(outPath, html, 'utf8');
 
+    // 8. Halaman status sesi (setelah login) — sumber terpisah, tanpa JS portal.
+    const statusSrc = await readOptional(path.join(srcDir, 'status.html'));
+    if (statusSrc) {
+      let status = statusSrc;
+      const statusCss = /<link\b(?=[^>]*href="\.\/hotspot\.css")[^>]*>/i;
+      if (statusCss.test(status)) {
+        status = status.replace(statusCss, () => `<style>\n${escapeStyle(css)}\n</style>`);
+      } else {
+        warn('status.html tidak memuat <link href="./hotspot.css">');
+      }
+      status = status.replace(
+        /<script\b(?=[^>]*src="\.\/hotspot\.js")(?:[^>]*)>\s*<\/script>\s*/i,
+        '',
+      );
+      if (logoUri) {
+        status = replaceOnce(
+          status,
+          'src="/assets/alinea-logo-landscape-header-dark.svg"',
+          `src="${logoUri}"`,
+          'status logo <img src>',
+        );
+      }
+      if (faviconUri) {
+        status = replaceOnce(status, 'href="/assets/favicon.svg"', `href="${faviconUri}"`, 'status favicon');
+      }
+      status = replaceOnce(
+        status,
+        '<head>',
+        `<head>\n  <!-- ${GENERATED_NOTE} -->`,
+        'status <head>',
+      );
+      if (/\.\/hotspot\.(css|js)/.test(status)) warn('status.html masih memuat referensi lokal');
+      const statusPath = path.join(path.dirname(outPath), 'status.html');
+      await writeFile(statusPath, status, 'utf8');
+      const statusBytes = Buffer.byteLength(status, 'utf8');
+      console.log(`  status   : ${path.relative(ROOT, statusPath)} (${(statusBytes / 1024).toFixed(1)} KiB)`);
+    } else {
+      warn('public/hotspot/status.html tidak ditemukan; halaman status tidak dibangun');
+    }
+
     const bytes = Buffer.byteLength(html, 'utf8');
     console.log('[build-hotspot] selesai');
     console.log(`  output   : ${path.relative(ROOT, outPath)}`);

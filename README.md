@@ -49,7 +49,11 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
   tampil otomatis setelah pembayaran terverifikasi. Paket murah dijual sebagai
   bundel beberapa kode agar memenuhi minimum Rp10.000 gateway.
 - Pool voucher diimpor dari RLRadius (voucher tetap dikelola RLRadius untuk masa
-  aktif, kuota, dan autentikasi RADIUS). Panduan lengkap: `HOTSPOT.md`.
+  aktif, kuota, dan autentikasi RADIUS).
+- Dashboard voucher di `voucher.alineanetwork.id` (juga `/hotspot-admin/`):
+  stok per paket, impor massal/tambah kode, filter & hapus voucher belum terjual,
+  ekspor CSV, dan pemantauan order. Login memakai `HOTSPOT_ADMIN_TOKEN`.
+  Panduan lengkap: `HOTSPOT.md`.
 
 ### Area pelanggan (RLRadius)
 - Login dengan nomor WhatsApp (opsional password).
@@ -84,6 +88,7 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 │   ├── index.html
 │   ├── legal/                # Syarat, privasi, penggunaan wajar
 │   ├── hotspot/              # UI login + beli voucher
+│   ├── hotspot-admin/        # Dashboard voucher (voucher.alineanetwork.id)
 │   ├── assets/{styles.css,legal.css,app.js,logo.svg,favicon.svg}
 │   └── vendor/{leaflet,qrcode.min.js}
 ├── deploy/                   # Skrip bantu deploy + template hotspot MikroTik

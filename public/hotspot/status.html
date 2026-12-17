@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+$(if refresh-timeout)
+<meta http-equiv="refresh" content="$(refresh-timeout-secs)">
+$(endif)
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#05070d">
+<title>Alinea Hotspot — Status Koneksi</title>
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<link rel="stylesheet" href="./hotspot.css">
+<style>
+  body.status-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 18px 40px;
+    background:
+      radial-gradient(ellipse 70% 45% at 20% 0%, rgba(34, 211, 238, 0.16), transparent 60%),
+      radial-gradient(ellipse 60% 45% at 90% 20%, rgba(168, 85, 247, 0.14), transparent 60%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, rgba(52, 245, 197, 0.1), transparent 65%),
+      var(--bg);
+  }
+  .status-page::before {
+    content: "";
+    position: fixed; inset: 0; pointer-events: none; opacity: 0.35;
+    background-image:
+      linear-gradient(rgba(34, 211, 238, 0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.06) 1px, transparent 1px);
+    background-size: 56px 56px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 10%, transparent 72%);
+            mask-image: radial-gradient(ellipse 70% 55% at 50% 30%, #000 10%, transparent 72%);
+  }
+  .status-wrap { position: relative; width: 100%; max-width: 560px; display: grid; gap: 18px; }
+  .status-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 2px 6px; }
+  .status-logo { height: 34px; width: auto; }
+  .conn {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+    color: #d7fef6; background: rgba(52, 245, 197, 0.09); border: 1px solid rgba(52, 245, 197, 0.32);
+  }
+  .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 14px var(--mint); }
+  .status-card {
+    position: relative; overflow: hidden; padding: 26px 24px 22px; border-radius: 26px;
+    background: linear-gradient(165deg, rgba(16, 25, 43, 0.92), rgba(7, 11, 20, 0.97));
+    border: 1px solid var(--line-strong);
+    box-shadow: 0 34px 90px -34px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  }
+  .status-card::after {
+    content: ""; position: absolute; width: 280px; height: 280px; top: -160px; right: -120px;
+    border-radius: 50%; background: radial-gradient(circle, rgba(52, 245, 197, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+  .status-kicker { font-size: 0.62rem; font-weight: 800; letter-spacing: 0.2em; text-transform: uppercase; color: var(--mint); }
+  .status-title { margin-top: 8px; font-size: clamp(1.7rem, 6vw, 2.2rem); line-height: 1.12; letter-spacing: -0.03em; }
+  .status-sub { margin-top: 8px; font-size: 0.88rem; color: var(--muted); }
+  .stat-grid { margin-top: 20px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .stat {
+    padding: 12px 14px; border-radius: 14px; background: rgba(148, 163, 184, 0.055);
+    border: 1px solid var(--line); min-width: 0;
+  }
+  .stat-wide { grid-column: 1 / -1; }
+  .stat span { display: block; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-2); }
+  .stat strong {
+    display: block; margin-top: 3px; font-size: 0.98rem; font-weight: 700; color: var(--text);
+    overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  }
+  .stat-accent strong { color: var(--mint); }
+  .quota-bar { margin-top: 8px; height: 6px; border-radius: 999px; background: rgba(148, 163, 184, 0.16); overflow: hidden; }
+  .quota-bar i { display: block; height: 100%; width: 100%; border-radius: inherit; background: var(--grad); }
+  .status-actions { margin-top: 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .status-actions .btn { width: 100%; }
+  .status-actions form { display: contents; }
+  .status-foot { text-align: center; font-size: 0.72rem; color: var(--muted-2); line-height: 1.6; }
+  .status-foot a { color: var(--cyan); }
+  .status-foot a:hover { color: var(--text); }
+  @media (max-width: 430px) {
+    .status-card { padding: 22px 18px 18px; border-radius: 22px; }
+    .stat-grid { gap: 8px; }
+    .status-actions { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body class="status-page">
+<main class="status-wrap">
+  <header class="status-head">
+    <img class="status-logo" src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network">
+    <span class="conn"><i></i>Terhubung</span>
+  </header>
+
+  <section class="status-card" aria-label="Status koneksi hotspot">
+    <p class="status-kicker">Sesi hotspot aktif</p>
+    <h1 class="status-title">Koneksi <span class="grad">aktif</span>.</h1>
+    <p class="status-sub">Perangkat Anda sudah terhubung ke jaringan Alinea. Berikut ringkasan sesi Anda.</p>
+
+    <div class="stat-grid">
+      $(if login-by != 'mac')
+      <div class="stat stat-wide">
+        <span>Kode voucher / username</span>
+        <strong>$(username)</strong>
+      </div>
+      $(endif)
+      $(if login-by == 'trial')
+      <div class="stat stat-wide">
+        <span>Akses</span>
+        <strong>Trial</strong>
+      </div>
+      $(endif)
+
+      <div class="stat">
+        <span>IP address</span>
+        <strong>$(ip)</strong>
+      </div>
+      <div class="stat">
+        <span>MAC address</span>
+        <strong>$(mac)</strong>
+      </div>
+      <div class="stat stat-accent">
+        <span>Uptime</span>
+        <strong>$(uptime)</strong>
+      </div>
+      $(if session-time-left)
+      <div class="stat stat-accent">
+        <span>Sisa waktu</span>
+        <strong id="session-left" data-left="$(session-time-left)">$(session-time-left)</strong>
+      </div>
+      $(endif)
+      <div class="stat">
+        <span>Upload</span>
+        <strong>$(bytes-in-nice)</strong>
+      </div>
+      <div class="stat">
+        <span>Download</span>
+        <strong>$(bytes-out-nice)</strong>
+      </div>
+
+      $(if remain-bytes-total)
+      <div class="stat stat-wide">
+        <span>Sisa kuota</span>
+        <strong>$(remain-bytes-total-nice)</strong>
+      </div>
+      $(endif)
+
+      $(if refresh-timeout)
+      <div class="stat stat-wide">
+        <span>Halaman diperbarui otomatis</span>
+        <strong>$(refresh-timeout)</strong>
+      </div>
+      $(endif)
+    </div>
+
+    <div class="status-actions">
+      <a class="btn btn-soft" href="https://alineanetwork.id/hotspot" target="_blank" rel="noopener noreferrer">Beli voucher lagi</a>
+      <form action="$(link-logout)" name="logout" onSubmit="return openLogout()">
+        <button class="btn btn-primary" type="submit">Logout</button>
+      </form>
+    </div>
+  </section>
+
+  <p class="status-foot">
+    Butuh bantuan? <a href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat admin via WhatsApp</a><br>
+    Alinea Network · Internet cepat, bayar pakai QRIS.
+  </p>
+</main>
+
+<script>
+  (function () {
+    var el = document.getElementById('session-left');
+    if (!el) return;
+    var text = (el.getAttribute('data-left') || '').trim();
+    var match = text.match(/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/i);
+    if (!match || (!match[1] && !match[2] && !match[3])) return;
+
+    var left = (Number(match[1]) || 0) * 3600 + (Number(match[2]) || 0) * 60 + (Number(match[3]) || 0);
+    function render() {
+      var h = Math.floor(left / 3600);
+      var m = Math.floor((left % 3600) / 60);
+      var s = left % 60;
+      var parts = [];
+      if (h) parts.push(h + ' jam');
+      if (m) parts.push(m + ' menit');
+      if (!h) parts.push(s + ' detik');
+      el.textContent = left > 0 ? parts.join(' ') : 'Sesi berakhir';
+    }
+    render();
+    window.setInterval(function () {
+      if (left <= 0) return;
+      left -= 1;
+      render();
+    }, 1000);
+  })();
+
+  function openLogout() {
+    if (window.name != 'hotspot_status') return true;
+    open('$(link-logout)', 'hotspot_logout', 'toolbar=0,location=0,directories=0,status=0,menubars=0,resizable=1,width=280,height=250');
+    window.close();
+    return false;
+  }
+</script>
+</body>
+</html>
