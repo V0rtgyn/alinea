@@ -27,6 +27,8 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 - Paket **Home / Bisnis / Enterprise** dengan tab dan kartu harga:
   - Home Eco **Rp125.000** (10 Mbps), Home Silver **Rp165.000** (20 Mbps),
     Home Gold **Rp220.000** (30 Mbps), Home Lite **Rp240.000** (50 Mbps).
+  - Bisnis: Biz Gold **Rp425.000** (30 Mbps), Biz Lite **Rp775.000** (50 Mbps),
+    Biz Pro **Rp1.100.000** (100 Mbps), Biz Dedicated (penawaran khusus).
 - SEO: canonical, Open Graph/Twitter, geo meta, JSON-LD LocalBusiness/WebSite/FAQPage,
   sitemap, robots, dan fallback `<noscript>` berisi paket & harga. Lihat `SEO.md`.
 - **Cek coverage area**:
@@ -36,6 +38,8 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
   - form pengajuan survey gratis (tersimpan di `data/leads.jsonl`).
 - Kontak, FAQ, testimoni, peta kantor.
 - Form kontak tersimpan sebagai lead.
+- **Looking Glass** publik: status backbone/OLT, latensi, ketersediaan 24 jam, dan throughput uplink dari Prometheus/Grafana NOC. Hanya metrik publik yang diambil; sesi pelanggan, ONU, IP internal, CPU/RAM tidak pernah dikirim ke browser.
+- Halaman legal: `/syarat-langganan`, `/kebijakan-privasi`, `/kebijakan-penggunaan-wajar`.
 
 ### Area pelanggan (RLRadius)
 - Login dengan nomor WhatsApp (opsional password).
@@ -59,12 +63,15 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 ├── lib/
 │   ├── rlradius.js           # Klien HMAC RLRadius
 │   ├── session.js            # Cookie sesi AES-256-GCM
-│   └── coverage.js           # Pencarian area + Haversine + POP
+│   ├── coverage.js           # Pencarian area + Haversine + POP
+│   └── looking-glass.js      # Metrik publik dari Prometheus/Grafana NOC
 ├── data/
-│   └── coverage.json         # Dataset POP/area (editable)
+│   ├── coverage.json         # Dataset POP/area (editable)
+│   └── looking-glass.json    # Pemetaan perangkat → label publik
 ├── public/
 │   ├── index.html
-│   ├── assets/{styles.css,app.js,logo.svg,favicon.svg}
+│   ├── legal/                # Syarat, privasi, penggunaan wajar
+│   ├── assets/{styles.css,legal.css,app.js,logo.svg,favicon.svg}
 │   └── vendor/{leaflet,qrcode.min.js}
 ├── deploy/                   # Skrip bantu deploy (lihat DEPLOY-*.md)
 ├── .env.example
@@ -84,6 +91,10 @@ RLRADIUS_SECRET=...
 SESSION_SECRET=<32+ karakter acak>
 ADMIN_WHATSAPP=628xxxxxxxxxx
 DATA_DIR=./data
+
+# Prometheus backend Grafana NOC untuk fitur Looking Glass (opsional;
+# default http://172.72.4.204:9090)
+PROMETHEUS_URL=http://172.72.4.204:9090
 ```
 
 > `ADMIN_WHATSAPP` dipakai untuk tautan WhatsApp di halaman kontak. Nomor resmi dari Google Maps: **+62 822-4933-7310** (``6282249337310``). Ganti bila ada nomor admin baru.

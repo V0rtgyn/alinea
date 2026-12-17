@@ -171,30 +171,30 @@
       {
         "@type": "Offer",
         "priceCurrency": "IDR",
-        "description": "Hubungi kami untuk penawaran khusus",
+        "price": "425000",
         "itemOffered": {
           "@type": "Service",
-          "name": "Biz Start 30 Mbps",
+          "name": "Biz Gold 30 Mbps",
           "category": "Internet bisnis"
         }
       },
       {
         "@type": "Offer",
         "priceCurrency": "IDR",
-        "description": "Hubungi kami untuk penawaran khusus",
+        "price": "775000",
         "itemOffered": {
           "@type": "Service",
-          "name": "Biz Pro 50 Mbps",
+          "name": "Biz Lite 50 Mbps",
           "category": "Internet bisnis"
         }
       },
       {
         "@type": "Offer",
         "priceCurrency": "IDR",
-        "description": "Hubungi kami untuk penawaran khusus",
+        "price": "1100000",
         "itemOffered": {
           "@type": "Service",
-          "name": "Biz Max 100 Mbps",
+          "name": "Biz Pro 100 Mbps",
           "category": "Internet bisnis"
         }
       }
@@ -291,6 +291,7 @@
       <nav class="nav" id="nav-menu" aria-label="Navigasi utama">
         <a href="#paket">Paket</a>
         <a href="#coverage">Coverage</a>
+        <a href="#looking-glass">Looking Glass</a>
         <a href="#pelanggan">Area Pelanggan</a>
         <a href="#keunggulan">Keunggulan</a>
         <a href="#faq">FAQ</a>
@@ -379,7 +380,7 @@
             <p class="kicker">Paket internet</p>
             <h2>Pilih kecepatan yang <span class="grad">pas</span> untuk hidup Anda.</h2>
           </div>
-          <p class="section-sub">Semua paket unlimited tanpa FUP, sudah termasuk perangkat ONU, dan dipasang oleh teknisi lokal. Harga transparan, tanpa biaya tersembunyi.</p>
+          <p class="section-sub">Semua paket unlimited tanpa FUP, perangkat ONU dipinjamkan, dan dipasang oleh teknisi lokal. Harga transparan, tanpa biaya tersembunyi.</p>
         </div>
 
         <div class="pkg-tabs reveal" role="tablist" aria-label="Kategori paket">
@@ -395,7 +396,7 @@
             <article class="pkg-card"><p class="pkg-name">Home Gold</p><div class="pkg-speed"><strong>30</strong><span>Mbps</span></div><p class="pkg-desc">Streaming 4K, gaming, dan CCTV cloud sekaligus.</p><p class="pkg-price"><strong>Rp220.000</strong><span>/bulan</span></p></article>
             <article class="pkg-card"><p class="pkg-name">Home Lite</p><div class="pkg-speed"><strong>50</strong><span>Mbps</span></div><p class="pkg-desc">Untuk kreator, gamer, dan rumah dengan banyak perangkat.</p><p class="pkg-price"><strong>Rp240.000</strong><span>/bulan</span></p></article>
           </div>
-          <p class="pkg-note">Paket bisnis: penawaran khusus sesuai kebutuhan. Hubungi kami untuk survey lokasi.</p>
+          <p class="pkg-note">Paket bisnis: Biz Gold Rp425.000, Biz Lite Rp775.000, Biz Pro Rp1.100.000. Dedicated: penawaran khusus.</p>
         </noscript>
         <p class="pkg-note">Harga dapat berubah sewaktu-waktu. Konfirmasi paket dan ketersediaan area melalui WhatsApp admin. Instalasi gratis untuk area terjangkau.</p>
       </div>
@@ -637,6 +638,65 @@
       </div>
     </section>
 
+    <!-- LOOKING GLASS -->
+    <section class="section section-alt" id="looking-glass">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker">Looking Glass</p>
+            <h2>Jaringan kami, <span class="grad">transparan.</span></h2>
+          </div>
+          <p class="section-sub">Status publik backbone, OLT, dan konektivitas internet Alinea. Data diambil dari monitoring NOC berbasis Grafana, lalu disaring agar hanya metrik yang aman untuk publik yang ditampilkan.</p>
+        </div>
+
+        <div class="lg-panel reveal" id="lg-panel" aria-live="polite" aria-busy="true">
+          <div class="lg-head">
+            <div class="lg-status">
+              <span class="dot" id="lg-dot"></span>
+              <div>
+                <strong id="lg-status-text">Memuat status jaringan…</strong>
+                <span id="lg-updated">Mengambil data monitoring NOC</span>
+              </div>
+            </div>
+            <div class="lg-actions">
+              <span class="lg-badge">Data publik</span>
+              <button class="btn btn-ghost lg-refresh" id="lg-refresh" type="button">
+                <svg aria-hidden="true"><use href="#i-refresh"></use></svg> Muat ulang
+              </button>
+            </div>
+          </div>
+
+          <div class="lg-summary" id="lg-summary">
+            <div class="lg-stat"><span>Perangkat online</span><strong id="lg-nodes">—</strong></div>
+            <div class="lg-stat"><span>Latensi rata-rata</span><strong id="lg-latency">—</strong></div>
+            <div class="lg-stat"><span>Ketersediaan 24 jam</span><strong id="lg-availability">—</strong></div>
+            <div class="lg-stat"><span>Throughput uplink</span><strong id="lg-throughput">—</strong><small id="lg-throughput-note">unduh / unggah</small></div>
+          </div>
+
+          <div class="lg-grid">
+            <div class="lg-block">
+              <div class="lg-block-head"><h3>Infrastruktur jaringan</h3><span>Latensi &amp; ketersediaan 24 jam</span></div>
+              <div class="lg-table" id="lg-nodes-list">
+                <div class="lg-row is-loading"><span class="lg-name">Memuat perangkat…</span></div>
+              </div>
+            </div>
+            <div class="lg-block">
+              <div class="lg-block-head"><h3>Konektivitas internet</h3><span>Titik uji publik</span></div>
+              <div class="lg-table" id="lg-internet-list">
+                <div class="lg-row is-loading"><span class="lg-name">Memuat titik uji…</span></div>
+              </div>
+              <div class="lg-source">
+                <span>Sumber: monitoring NOC (Grafana)</span>
+                <a id="lg-grafana" href="https://mrtg.alineanetwork.id" target="_blank" rel="noopener noreferrer">Buka Grafana <span aria-hidden="true">↗</span></a>
+              </div>
+            </div>
+          </div>
+
+          <p class="lg-note">Metrik internal seperti CPU, memori, alamat IP perangkat, dan data pelanggan tidak ditampilkan. Status diperbarui otomatis setiap 60 detik.</p>
+        </div>
+      </div>
+    </section>
+
     <!-- TESTIMONI -->
     <section class="section" id="testimoni">
       <div class="wrap">
@@ -712,7 +772,7 @@
           <label>Pesan<textarea id="contact-message" rows="4" required maxlength="1000" placeholder="Tulis kebutuhan atau kendala Anda…"></textarea></label>
           <p class="form-msg" id="contact-msg" role="status"></p>
           <button class="btn btn-primary btn-block" type="submit">Kirim pesan</button>
-          <p class="tiny">Dengan mengirim, Anda setuju data digunakan untuk menindaklanjuti permintaan.</p>
+          <p class="tiny">Dengan mengirim, Anda setuju data digunakan untuk menindaklanjuti permintaan. Baca <a href="/kebijakan-privasi">Kebijakan Privasi</a>.</p>
         </form>
       </div>
     </section>
@@ -735,6 +795,7 @@
         <a href="#paket">Paket home</a>
         <a href="#paket">Paket bisnis</a>
         <a href="#coverage">Cek coverage</a>
+        <a href="#looking-glass">Looking Glass</a>
         <a href="#pelanggan">Area pelanggan</a>
       </div>
       <div class="footer-col">
@@ -746,9 +807,9 @@
       </div>
       <div class="footer-col">
         <h4>Legal</h4>
-        <a href="#kontak">Syarat layanan</a>
-        <a href="#kontak">Kebijakan privasi</a>
-        <a href="#kontak">Kebijakan penggunaan wajar</a>
+        <a href="/syarat-langganan">Syarat layanan</a>
+        <a href="/kebijakan-privasi">Kebijakan privasi</a>
+        <a href="/kebijakan-penggunaan-wajar">Kebijakan penggunaan wajar</a>
       </div>
     </div>
     <div class="wrap footer-bottom">

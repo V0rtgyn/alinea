@@ -1,0 +1,46 @@
+{
+  "updatedAt": "2026-12-17",
+  "grafanaUrl": "https://mrtg.alineanetwork.id",
+  "uplink": {
+    "router": "ro-bgp-aln-cgk-mjl",
+    "interface": "sfp-sfpplus1 (Uplink-RST)"
+  },
+  "nodes": [
+    {
+      "id": "core-bgp",
+      "name": "Core Backbone",
+      "role": "Router BGP",
+      "device": "ro-bgp-aln-cgk-mjl"
+    },
+    {
+      "id": "dist-mjl",
+      "name": "Distribusi Majalengka",
+      "role": "Router distribusi",
+      "device": "ro-dist-aln-mjl-cgk"
+    },
+    {
+      "id": "olt-1",
+      "name": "OLT Majalengka 1",
+      "role": "OLT EPON",
+      "device": "olt2-mjl-cgk"
+    },
+    {
+      "id": "olt-2",
+      "name": "OLT Majalengka 2",
+      "role": "OLT EPON",
+      "device": "olt3-mjl-sma"
+    }
+  ],
+  "internet": [
+    {
+      "id": "google-dns",
+      "name": "Google DNS",
+      "instance": "8.8.8.8"
+    },
+    {
+      "id": "cloudflare",
+      "name": "Cloudflare",
+      "instance": "1.1.1.1"
+    }
+  ]
+}

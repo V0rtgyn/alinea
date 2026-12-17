@@ -39,6 +39,17 @@ grep -q '"areas"' /tmp/alinea-cov.json && echo "  ok   coverage payload" || { ec
 code=$(curl -sS -o /tmp/alinea-map.json -w '%{http_code}' "$BASE/api/coverage/map")
 check "GET /api/coverage/map" 200 "$code"
 
+code=$(curl -sS -o /tmp/alinea-lg.json -w '%{http_code}' "$BASE/api/looking-glass")
+check "GET /api/looking-glass" 200 "$code"
+grep -q '"available"' /tmp/alinea-lg.json && echo "  ok   looking glass payload" || { echo "  FAIL looking glass payload"; fail=$((fail+1)); }
+grep -q '"sessions"\|"onu"' /tmp/alinea-lg.json && { echo "  FAIL data privat tidak boleh ada"; fail=$((fail+1)); } || echo "  ok   tanpa data privat"
+
+for page in syarat-langganan kebijakan-privasi kebijakan-penggunaan-wajar; do
+  code=$(curl -sS -o /tmp/alinea-$page.html -w '%{http_code}' "$BASE/$page")
+  check "GET /$page" 200 "$code"
+  grep -qi 'Alinea Network' /tmp/alinea-$page.html && echo "  ok   brand $page" || { echo "  FAIL brand $page"; fail=$((fail+1)); }
+done
+
 code=$(curl -sS -o /tmp/alinea-me.json -w '%{http_code}' "$BASE/api/me")
 check "GET /api/me tanpa sesi" 401 "$code"
 

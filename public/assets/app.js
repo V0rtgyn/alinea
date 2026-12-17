@@ -227,7 +227,7 @@ const PACKAGES = {
       speed: 10,
       price: 125000,
       desc: 'Pilihan hemat untuk 1–3 perangkat. Browsing, media sosial, dan streaming ringan.',
-      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi dual band', 'Support lokal'],
+      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi standar', 'Support lokal'],
     },
     {
       name: 'Home Silver',
@@ -235,52 +235,52 @@ const PACKAGES = {
       price: 165000,
       popular: true,
       desc: 'Paling pas untuk keluarga kecil dan WFH. Multi perangkat tetap lancar.',
-      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi dual band', 'Prioritas support'],
+      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi standar', 'Support lokal'],
     },
     {
       name: 'Home Gold',
       speed: 30,
       price: 220000,
       desc: 'Untuk keluarga aktif: streaming 4K, gaming, dan CCTV cloud sekaligus.',
-      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi 5', 'IP dinamis publik'],
+      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi dual band', 'IP dinamis publik'],
     },
     {
       name: 'Home Lite',
       speed: 50,
       price: 240000,
       desc: 'Koneksi kencang untuk kreator, gamer, dan rumah dengan banyak perangkat.',
-      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi 5', 'Prioritas teknisi'],
+      features: ['Unlimited tanpa FUP', 'Upload simetris', 'ONU WiFi dual band', 'Support lokal'],
     },
   ],
   bisnis: [
     {
-      name: 'Biz Start',
+      name: 'Biz Gold',
       speed: 30,
-      price: null,
+      price: 425000,
       desc: 'Untuk UMKM, kafe, dan toko yang butuh koneksi stabil untuk operasional.',
-      features: ['Unlimited tanpa FUP', 'IP dinamis', 'SLA 99,5%', 'Support prioritas'],
+      features: ['Unlimited tanpa FUP', 'IP dinamis', 'SLA 99,5%', 'ONU WiFi dual band', 'Support prioritas'],
+    },
+    {
+      name: 'Biz Lite',
+      speed: 50,
+      price: 775000,
+      popular: true,
+      desc: 'Kantor kecil dan sekolah. Mendukung banyak pengguna dan cloud aplikasi.',
+      features: ['Unlimited tanpa FUP', 'IP publik statis (opsional)', 'SLA 99,5%', 'ONU WiFi dual band', 'Monitoring perangkat', 'Support prioritas'],
     },
     {
       name: 'Biz Pro',
-      speed: 50,
-      price: null,
-      popular: true,
-      desc: 'Kantor kecil dan sekolah. Mendukung banyak pengguna dan cloud aplikasi.',
-      features: ['Unlimited tanpa FUP', 'IP publik statis (opsional)', 'SLA 99,5%', 'Monitoring perangkat'],
-    },
-    {
-      name: 'Biz Max',
       speed: 100,
-      price: null,
+      price: 1100000,
       desc: 'Untuk bisnis dengan kebutuhan bandwidth tinggi dan operasional 24 jam.',
-      features: ['Unlimited tanpa FUP', 'IP publik statis', 'SLA 99,7%', 'Priority NOC'],
+      features: ['Unlimited tanpa FUP', 'IP publik statis', 'SLA 99,7%', 'ONU WiFi dual band', 'Support prioritas'],
     },
     {
       name: 'Biz Dedicated',
       speed: null,
       price: null,
       desc: 'Bandwidth 1:1, SLA khusus, dan desain jaringan sesuai kebutuhan bisnis Anda.',
-      features: ['Simetris 1:1', 'SLA custom', 'Redundansi uplink', 'Account manager'],
+      features: ['Simetris 1:1', 'SLA custom', 'Redundansi uplink', 'Account manager', 'Support prioritas'],
     },
   ],
   enterprise: [
@@ -1302,6 +1302,142 @@ $('#ticket-form')?.addEventListener('submit', async (event) => {
 });
 
 /* ------------------------------------------------------------------ */
+/* Looking Glass (data publik dari monitoring NOC / Grafana)          */
+/* ------------------------------------------------------------------ */
+const lgPanel = $('#lg-panel');
+const lgRefresh = $('#lg-refresh');
+let lgTimer = null;
+
+function lgDecimal(value, digits = 1) {
+  if (!Number.isFinite(value)) return '—';
+  return value.toFixed(digits).replace('.', ',');
+}
+
+function lgMs(value) {
+  if (!Number.isFinite(value)) return '—';
+  if (value >= 100) return `${lgDecimal(value, 0)} ms`;
+  return `${lgDecimal(value, 1)} ms`;
+}
+
+function lgPercent(value) {
+  if (!Number.isFinite(value)) return '—';
+  return `${lgDecimal(value, 2)}%`;
+}
+
+function lgState(online) {
+  if (online === null || online === undefined) return { cls: 'neutral', label: 'Tanpa data' };
+  return online ? { cls: 'online', label: 'Online' } : { cls: 'offline', label: 'Gangguan' };
+}
+
+function lgRow(item, fallbackRole) {
+  const state = lgState(item.online);
+  return `<div class="lg-row">
+    <div class="lg-name"><span class="lg-dot ${state.cls}"></span><div><strong>${esc(item.name)}</strong><span>${esc(item.role || fallbackRole)}</span></div></div>
+    <div class="lg-metric"><span>Latensi</span><strong>${lgMs(item.latencyMs)}</strong></div>
+    <div class="lg-metric"><span>24 jam</span><strong>${lgPercent(item.availability24h)}</strong></div>
+    <div class="lg-state ${state.cls}">${state.label}</div>
+  </div>`;
+}
+
+function renderLookingGlass(data) {
+  const summary = data?.summary || {};
+  const nodes = Array.isArray(data?.nodes) ? data.nodes : [];
+  const internet = Array.isArray(data?.internet) ? data.internet : [];
+  const available = Boolean(data?.available);
+  const status = available ? (summary.status === 'degraded' ? 'degraded' : 'normal') : 'unavailable';
+
+  const statusText = $('#lg-status-text');
+  const updated = $('#lg-updated');
+  const dot = $('#lg-dot');
+  if (statusText) {
+    statusText.textContent = status === 'normal'
+      ? 'Semua sistem normal'
+      : status === 'degraded'
+        ? 'Gangguan terdeteksi pada sebagian jaringan'
+        : 'Data monitoring belum tersedia';
+  }
+  if (dot) {
+    dot.classList.toggle('is-warn', status === 'degraded');
+    dot.classList.toggle('is-off', status === 'unavailable');
+  }
+  if (updated) {
+    const time = data?.updatedAt ? new Date(data.updatedAt) : null;
+    const clock = time && !Number.isNaN(time.getTime())
+      ? new Intl.DateTimeFormat('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Jakarta' }).format(time)
+      : null;
+    updated.textContent = clock
+      ? `Diperbarui ${clock} WIB${data?.stale ? ' · data terakhir' : ''}`
+      : 'Data monitoring belum tersedia';
+  }
+
+  const nodesEl = $('#lg-nodes');
+  if (nodesEl) {
+    nodesEl.textContent = available && summary.nodesTotal
+      ? `${angka(summary.nodesUp)} / ${angka(summary.nodesTotal)}`
+      : '—';
+  }
+  const latencyEl = $('#lg-latency');
+  if (latencyEl) latencyEl.textContent = lgMs(summary.latencyMs);
+  const availabilityEl = $('#lg-availability');
+  if (availabilityEl) availabilityEl.textContent = lgPercent(summary.availability24h);
+  const throughputEl = $('#lg-throughput');
+  if (throughputEl) {
+    const throughput = summary.throughput || {};
+    throughputEl.textContent = Number.isFinite(throughput.inMbps) && Number.isFinite(throughput.outMbps)
+      ? `${angka(Math.round(throughput.inMbps))} / ${angka(Math.round(throughput.outMbps))}`
+      : '—';
+  }
+  const throughputNote = $('#lg-throughput-note');
+  if (throughputNote) {
+    throughputNote.textContent = Number.isFinite(summary?.throughput?.inMbps)
+      ? 'Mbps unduh / unggah'
+      : 'unduh / unggah';
+  }
+
+  const nodesList = $('#lg-nodes-list');
+  if (nodesList) {
+    nodesList.innerHTML = nodes.length
+      ? nodes.map((node) => lgRow(node, 'Perangkat jaringan')).join('')
+      : `<div class="lg-row is-loading"><span class="lg-name">${esc(data?.message || 'Data perangkat belum tersedia.')}</span></div>`;
+  }
+  const internetList = $('#lg-internet-list');
+  if (internetList) {
+    internetList.innerHTML = internet.length
+      ? internet.map((target) => lgRow(target, 'Titik uji publik')).join('')
+      : `<div class="lg-row is-loading"><span class="lg-name">Data titik uji belum tersedia.</span></div>`;
+  }
+
+  const grafana = $('#lg-grafana');
+  if (grafana && /^https:\/\//i.test(String(data?.source?.url || ''))) {
+    grafana.href = data.source.url;
+  }
+
+  lgPanel?.setAttribute('aria-busy', 'false');
+}
+
+async function loadLookingGlass() {
+  if (!lgPanel) return;
+  lgPanel.setAttribute('aria-busy', 'true');
+  if (lgRefresh) lgRefresh.disabled = true;
+  try {
+    const data = await api('/api/looking-glass');
+    renderLookingGlass(data);
+  } catch (error) {
+    renderLookingGlass({ available: false, message: error.message });
+  } finally {
+    if (lgRefresh) lgRefresh.disabled = false;
+  }
+}
+
+lgRefresh?.addEventListener('click', () => {
+  loadLookingGlass();
+  if (lgTimer) clearInterval(lgTimer);
+  lgTimer = setInterval(() => {
+    if (!document.hidden) loadLookingGlass();
+  }, 60_000);
+});
+
+/* ------------------------------------------------------------------ */
 /* Kontak                                                             */
 /* ------------------------------------------------------------------ */
 async function loadPublicConfig() {
@@ -1360,6 +1496,10 @@ $('#contact-form')?.addEventListener('submit', async (event) => {
   checkNetworkStatus();
   loadCoverageMap();
   loadPublicConfig();
+  loadLookingGlass();
+  lgTimer = setInterval(() => {
+    if (!document.hidden) loadLookingGlass();
+  }, 60_000);
   const hasSession = await loadDashboard({ silent: true }).catch(() => false);
   if (!hasSession) showLogin();
 })();

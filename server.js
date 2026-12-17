@@ -8,6 +8,7 @@ import {
   rlPayInvoice, rlInvoiceStatus, rlTickets, rlTicket, rlCreateTicket, rlReplyTicket, rlCloseTicket, rlWifi,
 } from './lib/rlradius.js';
 import { searchAreas, checkPoint, coverageMeta } from './lib/coverage.js';
+import { getLookingGlass } from './lib/looking-glass.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC_DIR = path.join(__dirname, 'public');
@@ -15,6 +16,12 @@ const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
 const ADMIN_WA = String(process.env.ADMIN_WHATSAPP || '6282249337310').replace(/\D+/g, '');
+
+const LEGAL_PAGES = {
+  '/syarat-langganan': '/legal/syarat-langganan.html',
+  '/kebijakan-privasi': '/legal/kebijakan-privasi.html',
+  '/kebijakan-penggunaan-wajar': '/legal/kebijakan-penggunaan-wajar.html',
+};
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -264,6 +271,12 @@ async function handleApi(req, url) {
         status: a.status, maxMbps: a.maxMbps || null, eta: a.eta || null, note: a.note || null,
       })),
     });
+  }
+
+  if (pathname === '/api/looking-glass' && method === 'GET') {
+    if (!rateLimit(`lg:${ip}`, 60, 60_000)) return json({ ok: false, message: 'Terlalu banyak permintaan.' }, 429);
+    const data = await getLookingGlass(DATA_DIR);
+    return json(data, 200, { 'Cache-Control': 'public, max-age=15, stale-while-revalidate=45' });
   }
 
   if (pathname === '/api/coverage' && method === 'GET') {
@@ -570,6 +583,7 @@ async function serveStatic(url) {
     return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
   }
   if (pathname.includes('\0')) return new Response('Bad Request', { status: 400, headers: SECURITY_HEADERS });
+  if (LEGAL_PAGES[pathname]) pathname = LEGAL_PAGES[pathname];
   if (pathname === '/' || pathname === '' || ['/pelanggan', '/coverage', '/paket', '/kontak'].includes(pathname)) {
     pathname = '/index.html';
   }
@@ -582,7 +596,12 @@ async function serveStatic(url) {
     return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
   }
   const ext = path.extname(filePath).toLowerCase();
-  if (ext === '.html') return serveIndex();
+  if (ext === '.html') {
+    if (!pathname.startsWith('/legal/')) return serveIndex();
+    return new Response(file, {
+      headers: { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...SECURITY_HEADERS },
+    });
+  }
   const cache = pathname.startsWith('/vendor/') || pathname.startsWith('/assets/')
     ? 'public, max-age=3600, stale-while-revalidate=86400'
     : 'no-cache';
