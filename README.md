@@ -16,7 +16,9 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 | Server | LXC CT **165** `alinea-web` · Debian 13 · `172.72.4.222/24` |
 | Proxmox | `vps4-sma` (`10.0.32.36`) |
 | Billing | RLRadius — `https://alineanetwork.rlradius.app` |
-| Aplikasi | `/srv/www/alinea` atau `/opt/alinea` (lihat laporan deploy) |
+| Aplikasi | `/opt/alinea` (CT 165) |
+| Repository | `https://github.com/V0rtgyn/alinea` (private) |
+| Status | **live** — `https://alineanetwork.id` |
 
 ## 2. Fitur
 
