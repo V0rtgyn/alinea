@@ -125,6 +125,14 @@
       "probe": "tcp",
       "host": "discord.com",
       "port": 443
+    },
+    {
+      "id": "mobile-legends",
+      "name": "Mobile Legends",
+      "role": "Game MOBA",
+      "probe": "tcp",
+      "host": "sg-api.mobilelegends.com",
+      "port": 443
     }
   ]
 }

@@ -38,7 +38,7 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
   - form pengajuan survey gratis (tersimpan di `data/leads.jsonl`).
 - Kontak, FAQ, testimoni, peta kantor.
 - Form kontak tersimpan sebagai lead.
-- **Looking Glass** publik: status backbone/OLT, latensi, ketersediaan 24 jam, dan throughput uplink dari Prometheus/Grafana NOC, plus latensi layanan populer (Google, YouTube, WhatsApp, Instagram, TikTok, Facebook, Shopee, Tokopedia, Netflix, Discord) yang diukur dengan koneksi TCP dari NOC. Hanya metrik publik yang diambil; sesi pelanggan, ONU, IP internal, CPU/RAM tidak pernah dikirim ke browser.
+- **Looking Glass** publik: status backbone/OLT, latensi, ketersediaan 24 jam, dan throughput uplink dari Prometheus/Grafana NOC, plus latensi layanan populer (Google, YouTube, WhatsApp, Instagram, TikTok, Facebook, Shopee, Tokopedia, Netflix, Discord, Mobile Legends) yang diukur dengan koneksi TCP dari NOC. Hanya metrik publik yang diambil; sesi pelanggan, ONU, IP internal, CPU/RAM tidak pernah dikirim ke browser.
 - Halaman legal: `/syarat-langganan`, `/kebijakan-privasi`, `/kebijakan-penggunaan-wajar`.
 
 ### Area pelanggan (RLRadius)
