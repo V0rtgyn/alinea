@@ -278,10 +278,15 @@ ul { padding: 0; list-style: none; }
 .net-top .mono { color: var(--muted-2); font-size: 0.6rem; }
 .orbit-stage { position: relative; display: grid; place-items: center; height: 58%; min-height: 230px; }
 .core {
-  position: relative; z-index: 3; width: 88px; height: 88px; display: grid; place-items: center;
-  border-radius: 26px; background: #05070d; border: 1px solid rgba(52, 245, 197, 0.35);
-  box-shadow: 0 0 0 8px rgba(52, 245, 197, 0.04), 0 0 60px rgba(34, 211, 238, 0.4);
+  position: relative; z-index: 3; width: 96px; height: 96px; display: grid; place-items: center;
+  border-radius: 28px; background: radial-gradient(circle at 50% 42%, rgba(37, 170, 226, 0.16), #05070d 68%);
+  border: 1px solid rgba(52, 245, 197, 0.42);
+  box-shadow: 0 0 0 9px rgba(52, 245, 197, 0.045), 0 0 70px rgba(34, 211, 238, 0.48);
   animation: corePulse 4.5s ease-in-out infinite;
+}
+.core img {
+  width: 68px; height: 68px; display: block;
+  filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.55));
 }
 @keyframes corePulse { 50% { box-shadow: 0 0 0 14px rgba(52, 245, 197, 0.03), 0 0 90px rgba(168, 85, 247, 0.45); } }
 .orbit {

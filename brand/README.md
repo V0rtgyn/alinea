@@ -21,6 +21,7 @@ Semua teks pada logo sudah menjadi path, jadi tidak bergantung pada font.
 | `logo-dark.svg` | Varian untuk latar gelap (bagian abu-abu diterangkan) |
 | `logo-animated.svg` | Varian gelap + aura berdenyut dan kilau berkala |
 | `logo-mark.svg` / `logo-square.svg` | Simbol saja (square), latar transparan, tanpa teks/latar kartu |
+| `logo-mark-bright.svg` | Simbol versi terang untuk latar gelap (dipakai di kartu LIVE NETWORK) |
 | `logo.png` | Ekspor PNG 3000 px, latar transparan |
 | `logo.pdf` | Ekspor PDF vektor, 1 halaman |
 | `logo-mark.png` / `logo-square.png` | Simbol 1024 px, latar transparan |
