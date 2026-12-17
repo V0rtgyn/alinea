@@ -1043,7 +1043,7 @@ async function openTicket(id) {
 async function payInvoice(invoice, amount) {
   openModal({
     title: 'Buat pembayaran QRIS',
-    body: `<p>Invoice <strong>${esc(invoice)}</strong> sebesar <strong>${rupiah(amount)}</strong> akan dibuatkan kode pembayaran QRIS melalui payment gateway RLRadius.</p><p class="tiny">Pastikan nominal dan nomor invoice sudah benar sebelum melanjutkan.</p>`,
+    body: `<p>Invoice <strong>${esc(invoice)}</strong> sebesar <strong>${rupiah(amount)}</strong> akan dibuatkan kode pembayaran QRIS melalui payment gateway Radius.</p><p class="tiny">Pastikan nominal dan nomor invoice sudah benar sebelum melanjutkan.</p>`,
     actions: [
       { label: 'Batal' },
       {
