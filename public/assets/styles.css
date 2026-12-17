@@ -185,7 +185,7 @@ ul { padding: 0; list-style: none; }
 }
 .site-header.is-scrolled { background: rgba(5, 7, 13, 0.9); border-color: rgba(148, 163, 184, 0.14); }
 .nav-wrap { display: flex; align-items: center; gap: 28px; height: 76px; }
-.brand img { width: 176px; height: auto; }
+.brand img { height: 52px; width: auto; }
 .nav { display: flex; gap: 4px; margin-left: auto; }
 .nav a {
   padding: 9px 13px; border-radius: 9px; font-size: 0.86rem; color: var(--muted);
@@ -712,7 +712,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
 /* ---------- footer ---------- */
 .site-footer { border-top: 1px solid var(--line); padding: 56px 0 24px; background: rgba(5, 8, 15, 0.6); }
 .footer-grid { display: grid; grid-template-columns: 1.5fr repeat(3, 1fr); gap: 32px; }
-.footer-brand img { width: 168px; margin-bottom: 16px; }
+.footer-brand img { width: 132px; height: auto; margin-bottom: 16px; }
 .footer-brand p { font-size: 0.8rem; color: var(--muted); max-width: 300px; margin-bottom: 10px; }
 .footer-col { display: grid; gap: 9px; align-content: start; }
 .footer-col h4 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--muted-2); margin-bottom: 4px; }
@@ -899,7 +899,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
 }
 @media (max-width: 620px) {
   .section { padding: 62px 0; }
-  .brand img { width: 140px; }
+  .brand img { height: 44px; width: auto; }
   .hero { padding-top: 34px; }
   .hero-copy .lead { font-size: 0.94rem; }
   .net-card { padding: 16px; }
@@ -923,7 +923,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
   .invoice-item, .service-item, .ticket-item, .wifi-item { align-items: flex-start; }
   .invoice-amount { text-align: left; }
   .footer-grid { grid-template-columns: 1fr; }
-  .footer-brand img { width: 160px; }
+  .footer-brand img { width: 120px; }
   .powered { margin-top: 18px; }
   .powered--footer .powered-chip img { width: 112px; }
   .dash-tabs { gap: 0; }
@@ -937,7 +937,7 @@ label { display: grid; gap: 7px; font-size: 0.78rem; color: var(--muted); font-w
   /* header lebih ringkas */
   .nav-wrap { height: 64px; }
   .nav.is-open { top: 64px; }
-  .brand img { width: 144px; }
+  .brand img { height: 46px; width: auto; }
   .hamburger { width: 44px; height: 44px; }
 
   /* judul utama: beri ruang descender */

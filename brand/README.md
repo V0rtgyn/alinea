@@ -3,6 +3,10 @@
 Logo di-vektor ulang dari foto logo resmi di Google Maps (Desember 2026).
 Semua teks pada logo sudah menjadi path, jadi tidak bergantung pada font.
 
+Logo kotak mengacu ke `\\10.0.40.10\Alinea\Brosur\2026\Logo-Alinea`
+(salinan lokal: `brand/square/`). Folder NAS tersebut adalah acuan resmi untuk
+varian square, termasuk SVG, PNG, dan PDF.
+
 ## Warna
 
 | Peran | Hex |
@@ -20,11 +24,13 @@ Semua teks pada logo sudah menjadi path, jadi tidak bergantung pada font.
 | `logo.svg` | Logo resmi untuk latar terang, vektor, latar transparan |
 | `logo-dark.svg` | Varian untuk latar gelap (bagian abu-abu diterangkan) |
 | `logo-animated.svg` | Varian gelap + aura berdenyut dan kilau berkala |
-| `logo-mark.svg` / `logo-square.svg` | Simbol saja (square), latar transparan, tanpa teks/latar kartu |
+| `logo-mark.svg` | Simbol saja (square), latar transparan, untuk ukuran kecil |
+| `logo-square.svg` | Logo kotak lengkap (simbol + kata “Alinea”), latar transparan |
 | `logo-mark-bright.svg` | Simbol versi terang untuk latar gelap (dipakai di kartu LIVE NETWORK) |
 | `logo.png` | Ekspor PNG 3000 px, latar transparan |
 | `logo.pdf` | Ekspor PDF vektor, 1 halaman |
-| `logo-mark.png` / `logo-square.png` | Simbol 1024 px, latar transparan |
+| `logo-mark.png` | Simbol 1024 px, latar transparan |
+| `logo-square.png` | Logo kotak lengkap 1024 px, latar transparan |
 | `icon.svg` | Ikon/favicon 512 px, hanya simbol, latar transparan |
 | `sinergi-logo.png` | Logo PT Sinergi Multidata Utama, latar transparan |
 | `source-logo.jpg` | Foto logo Alinea dari Google Maps |
@@ -52,8 +58,10 @@ menambahkan aura dan kilau, sehingga tetap terbaca bila animasi tidak berjalan.
 rsvg-convert -w 3000 logo.svg -o ../public/assets/logo.png
 rsvg-convert -f pdf -o ../public/assets/logo.pdf logo.svg
 rsvg-convert -w 1024 logo-mark.svg -o ../public/assets/logo-mark.png
-rsvg-convert -w 512 icon.svg -o ../public/assets/icon-512.png
-rsvg-convert -w 192 icon.svg -o ../public/assets/icon-192.png
-rsvg-convert -w 180 icon.svg -o ../public/assets/apple-touch-icon.png
+cp square/alinea-logo-square.svg ../public/assets/logo-square.svg
+cp square/alinea-logo-square-1024.png ../public/assets/logo-square.png
+rsvg-convert -w 512 square/alinea-logo-square-dark-bg.svg -o ../public/assets/icon-512.png
+rsvg-convert -w 192 square/alinea-logo-square-dark-bg.svg -o ../public/assets/icon-192.png
+rsvg-convert -w 180 square/alinea-logo-square-dark-bg.svg -o ../public/assets/apple-touch-icon.png
 cp icon.svg ../public/assets/favicon.svg
 ```
