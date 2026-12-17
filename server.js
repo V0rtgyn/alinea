@@ -44,8 +44,8 @@ const SECURITY_HEADERS = {
     "default-src 'self'",
     "img-src 'self' data: blob: https://*.tile.openstreetmap.org https://tile.openstreetmap.org",
     "style-src 'self' 'unsafe-inline'",
-    "script-src 'self'",
-    "connect-src 'self'",
+    "script-src 'self' https://static.cloudflareinsights.com",
+    "connect-src 'self' https://cloudflareinsights.com https://static.cloudflareinsights.com",
     "font-src 'self' data:",
     "frame-src https://maps.google.com https://www.google.com",
     "base-uri 'self'",
@@ -538,6 +538,29 @@ async function handleApi(req, url) {
   return json({ ok: false, message: 'Endpoint tidak ditemukan.' }, 404);
 }
 
+async function assetVersion() {
+  try {
+    const [a, c] = await Promise.all([
+      Bun.file(path.join(PUBLIC_DIR, 'assets', 'app.js')).lastModified,
+      Bun.file(path.join(PUBLIC_DIR, 'assets', 'styles.css')).lastModified,
+    ]);
+    return `${Number(a).toString(36)}${Number(c).toString(36)}`;
+  } catch {
+    return '1';
+  }
+}
+
+async function serveIndex() {
+  const file = Bun.file(path.join(PUBLIC_DIR, 'index.html'));
+  const version = await assetVersion();
+  const html = (await file.text())
+    .replaceAll('/assets/styles.css', `/assets/styles.css?v=${version}`)
+    .replaceAll('/assets/app.js', `/assets/app.js?v=${version}`);
+  return new Response(html, {
+    headers: { 'Content-Type': MIME['.html'], 'Cache-Control': 'no-cache', ...SECURITY_HEADERS },
+  });
+}
+
 async function serveStatic(url) {
   let pathname;
   try {
@@ -554,15 +577,11 @@ async function serveStatic(url) {
   if (!filePath.startsWith(PUBLIC_DIR + path.sep)) return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
   const file = Bun.file(filePath);
   if (!(await file.exists())) {
-    if (!path.extname(pathname)) {
-      const index = Bun.file(path.join(PUBLIC_DIR, 'index.html'));
-      return new Response(index, {
-        headers: { 'Content-Type': MIME['.html'], ...SECURITY_HEADERS },
-      });
-    }
+    if (!path.extname(pathname)) return serveIndex();
     return new Response('Not Found', { status: 404, headers: SECURITY_HEADERS });
   }
   const ext = path.extname(filePath).toLowerCase();
+  if (ext === '.html') return serveIndex();
   const cache = pathname.startsWith('/vendor/') || pathname.startsWith('/assets/')
     ? 'public, max-age=3600, stale-while-revalidate=86400'
     : 'no-cache';

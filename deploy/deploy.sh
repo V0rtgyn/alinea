@@ -70,7 +70,7 @@ if [[ -n "$CF_TOKEN" ]]; then
   echo "[7/7] purge cache Cloudflare"
   curl -s -X POST "https://api.cloudflare.com/client/v4/zones/$CF_ZONE_ID/purge_cache" \
     -H "Authorization: Bearer $CF_TOKEN" -H 'Content-Type: application/json' \
-    -d '{"files":["https://alineanetwork.id/","https://alineanetwork.id/index.html","https://alineanetwork.id/assets/app.js","https://alineanetwork.id/assets/styles.css"]}' \
+    -d '{"purge_everything":true}' \
     | grep -q '"success":true' && echo "  cache dipurge" || echo "  purge cache dilewati/gagal"
 else
   echo "[7/7] purge cache Cloudflare dilewati (token tidak tersedia)"

@@ -24,7 +24,11 @@ Website interaktif ISP **Alinea Network** (Majalengka) dengan tema **dark neon g
 
 ### Publik
 - Landing page interaktif: hero animasi jaringan, statistik, marquee, reveal on scroll.
-- Paket **Home / Bisnis / Enterprise** dengan tab dan kartu harga.
+- Paket **Home / Bisnis / Enterprise** dengan tab dan kartu harga:
+  - Home Eco **Rp125.000** (10 Mbps), Home Silver **Rp165.000** (20 Mbps),
+    Home Gold **Rp220.000** (30 Mbps), Home Lite **Rp240.000** (50 Mbps).
+- SEO: canonical, Open Graph/Twitter, geo meta, JSON-LD LocalBusiness/WebSite/FAQPage,
+  sitemap, robots, dan fallback `<noscript>` berisi paket & harga. Lihat `SEO.md`.
 - **Cek coverage area**:
   - pencarian desa/kecamatan (data indikatif di `data/coverage.json`);
   - deteksi lokasi GPS + perhitungan jarak ke POP (Haversine);

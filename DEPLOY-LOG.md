@@ -29,6 +29,8 @@ Repo: **https://github.com/V0rtgyn/alinea** (private)
 6. QA API menemukan 4 isu → diperbaiki (SESSION_SECRET wajib, rate limit berlapis, pemetaan 401/503, body streaming + HSTS).
 7. QA frontend (headless Chrome desktop + mobile) menemukan 10 isu → diperbaiki (spinner `[hidden]`, lat/lng 0,0, scroll survey, aksesibilitas tab/menu, QR aria, manifest/OG).
 8. Redeploy + **purge cache Cloudflare** (aset `app.js` sempat tersaji versi lama dari edge cache).
+9. URL aset sekarang diberi `?v=<mtime>` otomatis oleh server agar perubahan JS/CSS tidak tertahan cache edge.
+10. Update paket Home (Eco 125k / Silver 165k / Gold 220k / Lite 240k) + optimasi SEO (JSON-LD, canonical, OG/Twitter, sitemap, noscript).
 
 ## 3. Verifikasi publik
 
