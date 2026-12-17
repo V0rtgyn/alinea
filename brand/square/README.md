@@ -18,7 +18,7 @@ posisi dan ukuran selisih 1–2 px.
 | `alinea-logo-square-white.svg` | Vektor dengan latar putih |
 | `alinea-logo-square-dark.svg` | Vektor untuk latar gelap: warna dasar tetap, outline putih |
 | `alinea-logo-square-dark-bg.svg` | Sama, dengan latar `#05070D` |
-| `alinea-logo-square-dark-tight.svg` | Varian gelap, kanvas dirapatkan untuk header |
+| `alinea-logo-square-dark-tight.svg` | Varian gelap, kanvas dirapatkan untuk header dan kartu LIVE NETWORK |
 | `alinea-logo-square.pdf` / `alinea-logo-square-dark.pdf` | PDF vektor 1 halaman |
 | `alinea-logo-square-512/1024/2048/4096.png` | PNG transparan |
 | `alinea-logo-square-white-2048.png` | PNG latar putih |
@@ -39,3 +39,10 @@ posisi dan ukuran selisih 1–2 px.
 - Varian gelap **tidak mengubah warna dasar** (biru `#25AAE2`, abu `#515151`);
   logo diberi outline putih ± 8 px (pada kanvas 782) agar tetap jelas di latar gelap.
 - Di ukuran kecil (≤ 64 px) gunakan hanya simbol (`logo-mark.svg`).
+
+## Animasi
+
+Kartu **LIVE NETWORK** memakai `public/assets/alinea-logo-square-dark-tight-animated.svg`,
+yaitu varian `alinea-logo-square-dark-tight.svg` dengan aura biru berdenyut dan
+sapuan kilau yang mengikuti bentuk logo. Animasi berhenti otomatis pada
+`prefers-reduced-motion: reduce`.

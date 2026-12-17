@@ -26,7 +26,8 @@ varian square, termasuk SVG, PNG, dan PDF.
 | `logo-animated.svg` | Varian gelap + aura berdenyut dan kilau berkala |
 | `logo-mark.svg` | Simbol saja (square), latar transparan, untuk ukuran kecil |
 | `logo-square.svg` | Logo kotak lengkap (simbol + kata “Alinea”), latar transparan |
-| `logo-mark-bright.svg` | Simbol versi terang untuk latar gelap (dipakai di kartu LIVE NETWORK) |
+| `logo-mark-bright.svg` | Simbol versi terang untuk latar gelap (arsip, tidak lagi dipakai) |
+| `alinea-logo-square-dark-tight-animated.svg` | Logo kotak gelap untuk kartu LIVE NETWORK: aura biru berdenyut + kilau berkala |
 | `logo.png` | Ekspor PNG 3000 px, latar transparan |
 | `logo.pdf` | Ekspor PDF vektor, 1 halaman |
 | `logo-mark.png` | Simbol 1024 px, latar transparan |
@@ -65,3 +66,8 @@ rsvg-convert -w 192 square/alinea-logo-square-dark-bg.svg -o ../public/assets/ic
 rsvg-convert -w 180 square/alinea-logo-square-dark-bg.svg -o ../public/assets/apple-touch-icon.png
 cp icon.svg ../public/assets/favicon.svg
 ```
+
+`alinea-logo-square-dark-tight-animated.svg` dibuat dari
+`square/alinea-logo-square-dark-tight.svg` dengan tambahan aura radial dan
+sapuan kilau (mask mengikuti bentuk logo). Animasi dimatikan otomatis saat
+`prefers-reduced-motion: reduce`.

@@ -26,6 +26,11 @@ grep -qi 'Alinea Network' /tmp/alinea-home.html && echo "  ok   title/brand ada"
 code=$(curl -sS -o /tmp/alinea-assets.js -w '%{http_code}' "$BASE/assets/app.js")
 check "GET /assets/app.js" 200 "$code"
 
+code=$(curl -sS -o /tmp/alinea-logo-anim.svg -w '%{http_code}' "$BASE/assets/alinea-logo-square-dark-tight-animated.svg")
+check "GET /assets/logo animasi" 200 "$code"
+grep -q 'animate\|@keyframes' /tmp/alinea-logo-anim.svg && echo "  ok   logo animasi punya keyframes" || { echo "  FAIL logo animasi tanpa keyframes"; fail=$((fail+1)); }
+grep -q 'alinea-logo-square-dark-tight-animated.svg' /tmp/alinea-home.html && echo "  ok   logo animasi di kartu LIVE NETWORK" || { echo "  FAIL logo animasi tidak di kartu"; fail=$((fail+1)); }
+
 code=$(curl -sS -o /tmp/alinea-leaflet.js -w '%{http_code}' "$BASE/vendor/leaflet/leaflet.js")
 check "GET /vendor/leaflet/leaflet.js" 200 "$code"
 
