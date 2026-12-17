@@ -74,8 +74,14 @@
     } else {
       err.hidden = true;
     }
-    $('login-pass').value = '';
+    const pass = $('login-pass');
     const user = $('login-user');
+    if (!pass || !user) {
+      // HTML lama dari cache browser: muat ulang sekali agar form terbaru dipakai.
+      window.location.reload();
+      return;
+    }
+    pass.value = '';
     if (!user.value) user.value = 'admin';
     user.focus();
   }
@@ -127,6 +133,12 @@
     event.preventDefault();
     const button = $('login-submit');
     const err = $('login-error');
+    const userInput = $('login-user');
+    const passInput = $('login-pass');
+    if (!button || !err || !userInput || !passInput) {
+      window.location.reload();
+      return;
+    }
     err.hidden = true;
     button.disabled = true;
     button.textContent = 'Memeriksa…';
@@ -134,8 +146,8 @@
       await api('/api/hotspot/admin/login', {
         method: 'POST',
         body: {
-          username: $('login-user').value.trim(),
-          password: $('login-pass').value,
+          username: userInput.value.trim(),
+          password: passInput.value,
         },
       });
       showApp();

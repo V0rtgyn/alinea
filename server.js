@@ -616,7 +616,7 @@ async function serveAdminAsset(pathname) {
   return new Response(file, {
     headers: {
       'Content-Type': MIME[ext] || 'application/octet-stream',
-      'Cache-Control': 'no-cache',
+      'Cache-Control': 'no-store, max-age=0',
       ...SECURITY_HEADERS,
     },
   });
