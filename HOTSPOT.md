@@ -46,7 +46,6 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
    user hotspot di RLRadius.
 
 ### 2.2 Beli voucher QRIS
-
 1. Halaman memuat `GET /api/hotspot/config`: brand, paket aktif, harga, dan
    stok per profile.
 2. Pengguna memilih paket dan mengisi nama/WhatsApp, lalu halaman
@@ -90,6 +89,13 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
    Order yang semula `awaiting_stock` dikirimi WhatsApp setelah batch voucher
    diimpor. Ini penting untuk pembeli yang membayar dengan data seluler lalu
    mematikan WiFi hotspot: kode tetap mereka terima.
+
+Di sisi halaman, pembeli yang membayar dari perangkat yang sama (mis. lewat
+m-banking di HP yang sedang terhubung hotspot) bisa menekan **Unduh QR** lalu
+mengunggah gambar QRIS ke aplikasi bank. Tombol **Lanjutkan pesanan saya**
+muncul otomatis di halaman login selama ±3 jam dan menyimpan ID order di
+`localStorage`, sehingga status dan kode voucher tetap bisa dibuka setelah WiFi
+dimatikan atau halaman tertutup.
 
 Urutan status:
 
