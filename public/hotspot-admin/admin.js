@@ -513,6 +513,65 @@
     $('import-form').hidden = !$('import-form').hidden;
   });
 
+  const importText = $('import-text');
+  const importFileName = $('import-file-name');
+
+  async function loadImportFile(file) {
+    if (!file) return;
+    const resultEl = $('import-result');
+    try {
+      const text = await file.text();
+      importText.value = text;
+      if (!$('import-batch').value.trim()) {
+        $('import-batch').value = file.name.replace(/\.(json|txt|csv)$/i, '').slice(0, 60);
+      }
+      const sizeKb = Math.max(1, Math.round(file.size / 1024));
+      importFileName.textContent = `${file.name} · ${sizeKb} KB`;
+      const rows = parseImport(text, $('import-profile').value);
+      resultEl.hidden = false;
+      resultEl.classList.remove('error');
+      if (!rows.length) {
+        resultEl.textContent = `File ${file.name} terbaca, tetapi tidak ada kode voucher yang dikenali.`;
+        resultEl.classList.add('error');
+      } else if (rows.length > 2000) {
+        resultEl.textContent = `File ${file.name} berisi ${rows.length} voucher, melebihi batas 2000 per impor.`;
+        resultEl.classList.add('error');
+      } else {
+        resultEl.textContent =
+          `File ${file.name}: terbaca ${rows.length} voucher. ` +
+          'Periksa profil default lalu klik Impor ke pool.';
+      }
+    } catch (error) {
+      resultEl.textContent = `Gagal membaca file: ${error.message}`;
+      resultEl.classList.add('error');
+      resultEl.hidden = false;
+    }
+  }
+
+  $('import-file').addEventListener('change', async (event) => {
+    const input = event.target;
+    await loadImportFile(input.files && input.files[0]);
+    input.value = '';
+  });
+
+  importText.addEventListener('dragover', (event) => {
+    if (!event.dataTransfer) return;
+    event.preventDefault();
+    importText.classList.add('dragging');
+  });
+  importText.addEventListener('dragleave', () => importText.classList.remove('dragging'));
+  importText.addEventListener('drop', async (event) => {
+    importText.classList.remove('dragging');
+    const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+    if (!file) return;
+    event.preventDefault();
+    await loadImportFile(file);
+  });
+
+  $('import-text').addEventListener('input', () => {
+    if (!$('import-text').value.trim()) importFileName.textContent = 'Belum ada file dipilih';
+  });
+
   $('import-form').addEventListener('submit', async (event) => {
     event.preventDefault();
     const resultEl = $('import-result');
@@ -547,6 +606,7 @@
         (data.fulfilled ? `, ${data.fulfilled} order menunggu stok terpenuhi` : '') + '.';
       resultEl.hidden = false;
       $('import-text').value = '';
+      importFileName.textContent = 'Belum ada file dipilih';
       await loadAll();
     } catch (error) {
       resultEl.textContent = error.message;

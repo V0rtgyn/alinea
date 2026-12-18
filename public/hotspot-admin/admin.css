@@ -220,8 +220,13 @@ select { appearance: none; padding-right: 28px; background-image: linear-gradien
   margin: 0 0 16px; padding: 16px; border-radius: 14px;
   background: rgba(5, 9, 16, 0.55); border: 1px dashed var(--line-strong);
 }
+.import-file { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
+.import-file label.btn { cursor: pointer; }
+.import-file-name { font-size: 0.76rem; color: var(--muted-2); }
 .import-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 14px; }
 .import-grid label, .import-side label { display: grid; gap: 6px; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted-2); }
+.import-text.dragging { border-color: var(--mint); }
+textarea.dragging { border-color: var(--mint); box-shadow: 0 0 0 2px rgba(52, 245, 197, 0.18); }
 .import-side { display: grid; gap: 10px; align-content: start; }
 .import-result { margin: 12px 0 0; font-size: 0.8rem; color: var(--mint); }
 .import-result.error { color: var(--red); }
