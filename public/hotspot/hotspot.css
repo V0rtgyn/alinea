@@ -110,6 +110,78 @@ ul { padding: 0; list-style: none; }
 .wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
 .section { padding: clamp(62px, 8vw, 108px) 0; position: relative; }
 
+/* ---------- promo slider ---------- */
+.promo { position: relative; padding: 18px 0 0; }
+.promo-shell { position: relative; }
+.promo-viewport { overflow: hidden; border-radius: 18px; touch-action: pan-y; }
+.promo-track {
+  display: flex; margin: 0; padding: 0; list-style: none;
+  transition: transform 0.55s var(--ease); will-change: transform;
+}
+.promo-slide { flex: 0 0 100%; min-width: 100%; }
+.promo-card {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 16px;
+  min-height: 92px; padding: 18px 22px; border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(120deg, rgba(12, 20, 34, 0.92), rgba(7, 11, 20, 0.94));
+  transition: border-color 0.25s, transform 0.25s var(--ease);
+}
+.promo-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 88% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
+}
+.promo-card:hover { transform: translateY(-2px); }
+.promo-card-a {
+  border-color: rgba(52, 245, 197, 0.3);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(52, 245, 197, 0.18), transparent 52%),
+    linear-gradient(120deg, rgba(9, 26, 32, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-card-b {
+  border-color: rgba(168, 85, 247, 0.32);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(168, 85, 247, 0.2), transparent 52%),
+    linear-gradient(120deg, rgba(21, 14, 36, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-card-c {
+  border-color: rgba(251, 191, 36, 0.3);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(251, 191, 36, 0.16), transparent 52%),
+    linear-gradient(120deg, rgba(28, 23, 10, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-badge {
+  flex: none; align-self: flex-start;
+  font-size: 0.56rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #041016; background: var(--grad); border-radius: 999px; padding: 5px 10px;
+}
+.promo-card-b .promo-badge { background: linear-gradient(120deg, #a855f7, #f472b6); color: #170823; }
+.promo-card-c .promo-badge { background: linear-gradient(120deg, #fbbf24, #f59e0b); color: #201503; }
+.promo-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.promo-title { font-size: clamp(0.92rem, 1.55vw, 1.06rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+.promo-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+.promo-cta { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--text); white-space: nowrap; opacity: 0.86; }
+.promo-cta span { display: inline-block; transition: transform 0.2s; }
+.promo-card:hover .promo-cta span { transform: translateX(3px); }
+
+.promo-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.promo-dots { display: flex; align-items: center; gap: 6px; }
+.promo-dot {
+  width: 20px; height: 4px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.26); transition: width 0.25s var(--ease), background 0.25s;
+}
+.promo-dot:hover { background: rgba(148, 163, 184, 0.46); }
+.promo-dot.is-active { width: 32px; background: var(--grad); }
+.promo-arrows { display: flex; gap: 6px; }
+.promo-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(148, 163, 184, 0.06);
+  color: var(--muted); display: grid; place-items: center; font-size: 0.85rem;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.promo-arrow:hover { color: var(--text); border-color: var(--line-strong); background: rgba(148, 163, 184, 0.12); }
+.promo-slide[aria-hidden="true"] { pointer-events: none; }
+
 /* ---------- buttons ---------- */
 .btn {
   --btn-bg: rgba(148, 163, 184, 0.08);
@@ -725,6 +797,13 @@ input:focus {
   .retry-panel { align-items: flex-start; }
   .retry-panel .btn { margin-left: 0; width: 100%; }
   .preview-note { font-size: 0.76rem; align-items: flex-start; }
+  .promo { padding-top: 12px; }
+  .promo-card { flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 15px 16px; min-height: 0; }
+  .promo-badge { order: 1; }
+  .promo-cta { order: 2; margin-left: auto; font-size: 0.74rem; }
+  .promo-copy { order: 3; flex: 1 0 100%; }
+  .promo-arrows { display: none; }
+  .promo-controls { justify-content: center; }
   .mac-hint { padding: 13px 14px; }
   .mac-hint-ico { width: 30px; height: 30px; }
   .faq-item summary { padding: 13px 14px; font-size: 0.84rem; }

@@ -90,6 +90,11 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
    diimpor. Ini penting untuk pembeli yang membayar dengan data seluler lalu
    mematikan WiFi hotspot: kode tetap mereka terima.
 
+Di bagian atas halaman login ada **slider banner promo** (3 slide, autoplay 6,5
+detik, dukung geser/swipe, berhenti saat hover atau fokus) yang seluruhnya
+didefinisikan di `public/hotspot/index.html`. Isinya dapat diganti tanpa
+menyentuh JavaScript.
+
 Halaman login juga memuat himbauan untuk memakai **MAC perangkat** (mematikan
 MAC acak / Private Wi-Fi Address) supaya perangkat tidak dianggap baru setiap
 tersambung, serta bagian **FAQ** (login, pembayaran, masa aktif, MAC, kontak

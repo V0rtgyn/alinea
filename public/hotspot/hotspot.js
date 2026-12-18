@@ -1231,6 +1231,141 @@
     });
   }
 
+  /* ---------------- promo slider ---------------- */
+  function initPromo() {
+    const section = qs('[data-promo]');
+    if (!section) return;
+    const viewport = qs('#promo-viewport', section);
+    const track = qs('#promo-track', section);
+    const slides = qsa('[data-promo-slide]', section);
+    if (!viewport || !track || slides.length < 2) return;
+
+    const dots = qsa('[data-promo-goto]', section);
+    const prevBtn = qs('[data-promo-prev]', section);
+    const nextBtn = qs('[data-promo-next]', section);
+    const AUTO_MS = 6500;
+    const SWIPE_MIN = 42;
+
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    let dragStart = null;
+    let dragged = false;
+
+    function render(animate) {
+      track.style.transition = animate && !reducedMotion() ? '' : 'none';
+      track.style.transform = 'translate3d(-' + index * 100 + '%, 0, 0)';
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('is-active', active);
+        slide.toggleAttribute('inert', !active);
+        if (active) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === index;
+        dot.classList.toggle('is-active', active);
+        if (active) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+
+    function stop() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function restart() {
+      stop();
+      if (paused || document.hidden || reducedMotion()) return;
+      timer = window.setInterval(() => {
+        index = (index + 1) % slides.length;
+        render(true);
+      }, AUTO_MS);
+    }
+
+    function goTo(next, fromUser) {
+      index = (next + slides.length) % slides.length;
+      render(true);
+      if (fromUser) restart();
+    }
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i, true)));
+    prevBtn?.addEventListener('click', () => goTo(index - 1, true));
+    nextBtn?.addEventListener('click', () => goTo(index + 1, true));
+
+    viewport.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(index + 1, true);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(index - 1, true);
+      }
+    });
+
+    section.addEventListener('pointerenter', () => {
+      paused = true;
+      stop();
+    });
+    section.addEventListener('pointerleave', () => {
+      paused = false;
+      restart();
+    });
+    section.addEventListener('focusin', () => {
+      paused = true;
+      stop();
+    });
+    section.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && section.contains(event.relatedTarget)) return;
+      paused = false;
+      restart();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else restart();
+    });
+
+    // Geser (swipe) untuk perangkat sentuh.
+    viewport.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragStart = { x: event.clientX, y: event.clientY };
+      dragged = false;
+    });
+    viewport.addEventListener('pointermove', (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) dragged = true;
+    });
+    viewport.addEventListener('pointerup', (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      dragStart = null;
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return;
+      goTo(index + (dx < 0 ? 1 : -1), true);
+    });
+    viewport.addEventListener('pointercancel', () => {
+      dragStart = null;
+    });
+    viewport.addEventListener(
+      'click',
+      (event) => {
+        if (!dragged) return;
+        dragged = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+
+    render(false);
+    restart();
+  }
+
   function wireActions() {
     ui.buyBtn?.addEventListener('click', scrollToPackages);
     ui.retryConfig?.addEventListener('click', loadConfig);
@@ -1256,6 +1391,7 @@
     if (ui.year) ui.year.textContent = String(new Date().getFullYear());
     applyWhatsapp();
 
+    initPromo();
     wireLoginForm();
     wireDialog();
     wireActions();

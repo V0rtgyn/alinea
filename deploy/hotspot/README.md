@@ -24,9 +24,16 @@ Hasil: `deploy/hotspot/login.html` (sekitar 350 KiB, CSS/JS/logo sudah inline).
 Build ulang setiap kali `public/hotspot/` berubah. Jangan edit `login.html`
 secara manual.
 
-Halaman login memuat: form voucher, tombol beli QRIS, **himbauan MAC perangkat**
-(matikan MAC acak agar perangkat tidak dianggap baru), dan **FAQ** berisi
-pertanyaan umum (login, pembayaran, masa aktif, MAC, kontak admin).
+Halaman login memuat: form voucher, tombol beli QRIS, **slider banner promo**,
+**himbauan MAC perangkat** (matikan MAC acak agar perangkat tidak dianggap baru),
+dan **FAQ** berisi pertanyaan umum (login, pembayaran, masa aktif, MAC, kontak
+admin).
+
+Slider promo ada di `public/hotspot/index.html` (`[data-promo-slide]`): tambah
+atau ubah `<li class="promo-slide">` beserta `.promo-badge`, `.promo-title`,
+`.promo-sub`, dan tautan CTA-nya. Jumlah titik navigasi (`.promo-dot`) harus
+sama dengan jumlah slide. Slider berhenti otomatis saat kursor/fokus berada di
+atasnya atau saat pengguna memilih `prefers-reduced-motion`.
 
 ## 3. Unggah ke router
 

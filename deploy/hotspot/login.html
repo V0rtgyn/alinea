@@ -123,6 +123,78 @@ ul { padding: 0; list-style: none; }
 .wrap { width: min(100% - 40px, var(--wrap)); margin-inline: auto; }
 .section { padding: clamp(62px, 8vw, 108px) 0; position: relative; }
 
+/* ---------- promo slider ---------- */
+.promo { position: relative; padding: 18px 0 0; }
+.promo-shell { position: relative; }
+.promo-viewport { overflow: hidden; border-radius: 18px; touch-action: pan-y; }
+.promo-track {
+  display: flex; margin: 0; padding: 0; list-style: none;
+  transition: transform 0.55s var(--ease); will-change: transform;
+}
+.promo-slide { flex: 0 0 100%; min-width: 100%; }
+.promo-card {
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 16px;
+  min-height: 92px; padding: 18px 22px; border-radius: 18px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(120deg, rgba(12, 20, 34, 0.92), rgba(7, 11, 20, 0.94));
+  transition: border-color 0.25s, transform 0.25s var(--ease);
+}
+.promo-card::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(circle at 88% 0%, rgba(255, 255, 255, 0.07), transparent 55%);
+}
+.promo-card:hover { transform: translateY(-2px); }
+.promo-card-a {
+  border-color: rgba(52, 245, 197, 0.3);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(52, 245, 197, 0.18), transparent 52%),
+    linear-gradient(120deg, rgba(9, 26, 32, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-card-b {
+  border-color: rgba(168, 85, 247, 0.32);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(168, 85, 247, 0.2), transparent 52%),
+    linear-gradient(120deg, rgba(21, 14, 36, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-card-c {
+  border-color: rgba(251, 191, 36, 0.3);
+  background:
+    radial-gradient(circle at 0% 0%, rgba(251, 191, 36, 0.16), transparent 52%),
+    linear-gradient(120deg, rgba(28, 23, 10, 0.94), rgba(7, 11, 20, 0.95));
+}
+.promo-badge {
+  flex: none; align-self: flex-start;
+  font-size: 0.56rem; font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  color: #041016; background: var(--grad); border-radius: 999px; padding: 5px 10px;
+}
+.promo-card-b .promo-badge { background: linear-gradient(120deg, #a855f7, #f472b6); color: #170823; }
+.promo-card-c .promo-badge { background: linear-gradient(120deg, #fbbf24, #f59e0b); color: #201503; }
+.promo-copy { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.promo-title { font-size: clamp(0.92rem, 1.55vw, 1.06rem); font-weight: 700; letter-spacing: -0.02em; line-height: 1.35; }
+.promo-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.5; }
+.promo-cta { flex: none; font-size: 0.78rem; font-weight: 700; color: var(--text); white-space: nowrap; opacity: 0.86; }
+.promo-cta span { display: inline-block; transition: transform 0.2s; }
+.promo-card:hover .promo-cta span { transform: translateX(3px); }
+
+.promo-controls { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.promo-dots { display: flex; align-items: center; gap: 6px; }
+.promo-dot {
+  width: 20px; height: 4px; padding: 0; border: 0; border-radius: 999px;
+  background: rgba(148, 163, 184, 0.26); transition: width 0.25s var(--ease), background 0.25s;
+}
+.promo-dot:hover { background: rgba(148, 163, 184, 0.46); }
+.promo-dot.is-active { width: 32px; background: var(--grad); }
+.promo-arrows { display: flex; gap: 6px; }
+.promo-arrow {
+  width: 32px; height: 32px; border-radius: 50%;
+  border: 1px solid var(--line); background: rgba(148, 163, 184, 0.06);
+  color: var(--muted); display: grid; place-items: center; font-size: 0.85rem;
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+.promo-arrow:hover { color: var(--text); border-color: var(--line-strong); background: rgba(148, 163, 184, 0.12); }
+.promo-slide[aria-hidden="true"] { pointer-events: none; }
+
 /* ---------- buttons ---------- */
 .btn {
   --btn-bg: rgba(148, 163, 184, 0.08);
@@ -738,6 +810,13 @@ input:focus {
   .retry-panel { align-items: flex-start; }
   .retry-panel .btn { margin-left: 0; width: 100%; }
   .preview-note { font-size: 0.76rem; align-items: flex-start; }
+  .promo { padding-top: 12px; }
+  .promo-card { flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 15px 16px; min-height: 0; }
+  .promo-badge { order: 1; }
+  .promo-cta { order: 2; margin-left: auto; font-size: 0.74rem; }
+  .promo-copy { order: 3; flex: 1 0 100%; }
+  .promo-arrows { display: none; }
+  .promo-controls { justify-content: center; }
   .mac-hint { padding: 13px 14px; }
   .mac-hint-ico { width: 30px; height: 30px; }
   .faq-item summary { padding: 13px 14px; font-size: 0.84rem; }
@@ -816,6 +895,59 @@ input:focus {
   </div>
 
   <main id="main">
+    <section class="promo" id="promo" aria-labelledby="promo-heading" data-promo>
+      <div class="wrap">
+        <h2 class="sr-only" id="promo-heading">Promo Alinea Hotspot</h2>
+        <div class="promo-shell">
+          <div class="promo-viewport" id="promo-viewport" role="group" aria-roledescription="carousel" aria-label="Banner promo dan pengumuman" tabindex="0">
+            <ul class="promo-track" id="promo-track">
+              <li class="promo-slide" data-promo-slide>
+                <a class="promo-card promo-card-a" href="#paket">
+                  <span class="promo-badge">Hemat</span>
+                  <span class="promo-copy">
+                    <span class="promo-title">Bundel 2 voucher 12 jam cuma Rp10.000</span>
+                    <span class="promo-sub">Sekali bayar QRIS, langsung dapat dua kode untuk dua perangkat.</span>
+                  </span>
+                  <span class="promo-cta">Ambil paket <span aria-hidden="true">→</span></span>
+                </a>
+              </li>
+              <li class="promo-slide" data-promo-slide>
+                <a class="promo-card promo-card-b" href="#paket">
+                  <span class="promo-badge">Populer</span>
+                  <span class="promo-copy">
+                    <span class="promo-title">Paket 7 hari Rp25.000 untuk kerja &amp; belajar</span>
+                    <span class="promo-sub">Nyala sejak login pertama, tanpa kuota harian yang bikin was-was.</span>
+                  </span>
+                  <span class="promo-cta">Lihat paket <span aria-hidden="true">→</span></span>
+                </a>
+              </li>
+              <li class="promo-slide" data-promo-slide>
+                <a class="promo-card promo-card-c" href="#faq">
+                  <span class="promo-badge">Info</span>
+                  <span class="promo-copy">
+                    <span class="promo-title">Gratis 5 menit untuk WhatsApp, e-wallet, dan m-banking</span>
+                    <span class="promo-sub">Buka aplikasi pembayaran sebelum login agar QRIS bisa dipindai dari HP ini.</span>
+                  </span>
+                  <span class="promo-cta">Cara pakai <span aria-hidden="true">→</span></span>
+                </a>
+              </li>
+            </ul>
+          </div>
+          <div class="promo-controls">
+            <div class="promo-dots">
+              <button class="promo-dot is-active" type="button" data-promo-goto="0" aria-label="Tampilkan banner 1" aria-current="true"></button>
+              <button class="promo-dot" type="button" data-promo-goto="1" aria-label="Tampilkan banner 2"></button>
+              <button class="promo-dot" type="button" data-promo-goto="2" aria-label="Tampilkan banner 3"></button>
+            </div>
+            <div class="promo-arrows">
+              <button class="promo-arrow" type="button" data-promo-prev aria-label="Banner sebelumnya"><span aria-hidden="true">←</span></button>
+              <button class="promo-arrow" type="button" data-promo-next aria-label="Banner berikutnya"><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="hero" id="top">
       <div class="wrap hero-grid">
         <div class="hero-copy">
@@ -2573,6 +2705,141 @@ Minimum version required to store current data is: `+i+`.
     });
   }
 
+  /* ---------------- promo slider ---------------- */
+  function initPromo() {
+    const section = qs('[data-promo]');
+    if (!section) return;
+    const viewport = qs('#promo-viewport', section);
+    const track = qs('#promo-track', section);
+    const slides = qsa('[data-promo-slide]', section);
+    if (!viewport || !track || slides.length < 2) return;
+
+    const dots = qsa('[data-promo-goto]', section);
+    const prevBtn = qs('[data-promo-prev]', section);
+    const nextBtn = qs('[data-promo-next]', section);
+    const AUTO_MS = 6500;
+    const SWIPE_MIN = 42;
+
+    let index = 0;
+    let timer = null;
+    let paused = false;
+    let dragStart = null;
+    let dragged = false;
+
+    function render(animate) {
+      track.style.transition = animate && !reducedMotion() ? '' : 'none';
+      track.style.transform = 'translate3d(-' + index * 100 + '%, 0, 0)';
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('is-active', active);
+        slide.toggleAttribute('inert', !active);
+        if (active) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
+      dots.forEach((dot, i) => {
+        const active = i === index;
+        dot.classList.toggle('is-active', active);
+        if (active) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    }
+
+    function stop() {
+      if (timer) {
+        window.clearInterval(timer);
+        timer = null;
+      }
+    }
+
+    function restart() {
+      stop();
+      if (paused || document.hidden || reducedMotion()) return;
+      timer = window.setInterval(() => {
+        index = (index + 1) % slides.length;
+        render(true);
+      }, AUTO_MS);
+    }
+
+    function goTo(next, fromUser) {
+      index = (next + slides.length) % slides.length;
+      render(true);
+      if (fromUser) restart();
+    }
+
+    dots.forEach((dot, i) => dot.addEventListener('click', () => goTo(i, true)));
+    prevBtn?.addEventListener('click', () => goTo(index - 1, true));
+    nextBtn?.addEventListener('click', () => goTo(index + 1, true));
+
+    viewport.addEventListener('keydown', (event) => {
+      if (event.key === 'ArrowRight') {
+        event.preventDefault();
+        goTo(index + 1, true);
+      } else if (event.key === 'ArrowLeft') {
+        event.preventDefault();
+        goTo(index - 1, true);
+      }
+    });
+
+    section.addEventListener('pointerenter', () => {
+      paused = true;
+      stop();
+    });
+    section.addEventListener('pointerleave', () => {
+      paused = false;
+      restart();
+    });
+    section.addEventListener('focusin', () => {
+      paused = true;
+      stop();
+    });
+    section.addEventListener('focusout', (event) => {
+      if (event.relatedTarget && section.contains(event.relatedTarget)) return;
+      paused = false;
+      restart();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else restart();
+    });
+
+    // Geser (swipe) untuk perangkat sentuh.
+    viewport.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+      dragStart = { x: event.clientX, y: event.clientY };
+      dragged = false;
+    });
+    viewport.addEventListener('pointermove', (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) dragged = true;
+    });
+    viewport.addEventListener('pointerup', (event) => {
+      if (!dragStart) return;
+      const dx = event.clientX - dragStart.x;
+      const dy = event.clientY - dragStart.y;
+      dragStart = null;
+      if (Math.abs(dx) < SWIPE_MIN || Math.abs(dx) < Math.abs(dy)) return;
+      goTo(index + (dx < 0 ? 1 : -1), true);
+    });
+    viewport.addEventListener('pointercancel', () => {
+      dragStart = null;
+    });
+    viewport.addEventListener(
+      'click',
+      (event) => {
+        if (!dragged) return;
+        dragged = false;
+        event.preventDefault();
+        event.stopPropagation();
+      },
+      true,
+    );
+
+    render(false);
+    restart();
+  }
+
   function wireActions() {
     ui.buyBtn?.addEventListener('click', scrollToPackages);
     ui.retryConfig?.addEventListener('click', loadConfig);
@@ -2598,6 +2865,7 @@ Minimum version required to store current data is: `+i+`.
     if (ui.year) ui.year.textContent = String(new Date().getFullYear());
     applyWhatsapp();
 
+    initPromo();
     wireLoginForm();
     wireDialog();
     wireActions();
