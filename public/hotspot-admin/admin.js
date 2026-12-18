@@ -534,18 +534,32 @@
     return '';
   }
 
+  function detectProfileFromName(name) {
+    const upper = String(name || '').toUpperCase();
+    const select = $('import-profile');
+    if (!select) return null;
+    for (const option of select.options) {
+      const value = String(option.value || '');
+      if (value && upper.includes(value.toUpperCase())) return value;
+    }
+    return null;
+  }
+
   async function loadImportFile(file) {
     if (!file) return;
     const resultEl = $('import-result');
     try {
       const text = await file.text();
       importText.value = text;
+      const detected = detectProfileFromName(file.name);
+      const profileUsed = detected || $('import-profile').value;
+      if (detected) $('import-profile').value = detected;
       if (!$('import-batch').value.trim()) {
         $('import-batch').value = file.name.replace(/\.(json|txt|csv)$/i, '').slice(0, 60);
       }
       const sizeKb = Math.max(1, Math.round(file.size / 1024));
       importFileName.textContent = `${file.name} · ${sizeKb} KB`;
-      const rows = parseImport(text, $('import-profile').value);
+      const rows = parseImport(text, profileUsed);
       resultEl.hidden = false;
       resultEl.classList.remove('error');
       if (!rows.length) {
@@ -558,8 +572,8 @@
         resultEl.classList.add('error');
       } else {
         resultEl.textContent =
-          `File ${file.name}: terbaca ${rows.length} voucher. ` +
-          'Periksa profil default lalu klik Impor ke pool.';
+          `File ${file.name}: terbaca ${rows.length} voucher` +
+          ` (profil ${profileUsed || '-'}). Periksa profil default lalu klik Impor ke pool.`;
       }
     } catch (error) {
       resultEl.textContent = `Gagal membaca file: ${error.message}`;
@@ -673,10 +687,48 @@
     return undefined;
   }
 
+  /** Baris posisional seperti ekspor RLRadius: [[id, kode, password, ..., hpp, komisi, harga, tanggal, 0], ...] */
+  function parsePositionalRow(row, rows, defaultProfile) {
+    const cells = row.map((value) => (value == null ? '' : String(value).trim()));
+    const candidates = cells.filter((cell) =>
+      CODE_RE.test(cell) &&
+      !looksLikePhone(cell) &&
+      !/^\d{4}-\d{2}-\d{2}/.test(cell) &&
+      !/^\d{10,}$/.test(cell));
+    const freq = new Map();
+    for (const cell of candidates) freq.set(cell, (freq.get(cell) || 0) + 1);
+
+    let code = null;
+    for (const [cell, count] of freq) {
+      if (count > 1) { code = cell; break; }
+    }
+    if (!code) code = candidates.find((cell) => cell.length >= 6 && /\d/.test(cell)) || candidates[0] || null;
+    if (!code) return;
+
+    let price;
+    cells.forEach((cell, index) => {
+      if (index === 0 || cell === code || !/^\d+$/.test(cell)) return;
+      const value = Number(cell);
+      if (value > 0 && value < 1_000_000 && (price == null || value > price)) price = value;
+    });
+
+    pushRow(rows, code, null, price, defaultProfile);
+  }
+
   /** Kumpulkan voucher dari struktur JSON apa pun: array, objek bersarang, atau map kode -> detail. */
   function collectVoucherRows(node, rows, defaultProfile, depth = 0) {
     if (node == null || depth > 6) return;
     if (Array.isArray(node)) {
+      const nonCodeCells = node.filter((item) =>
+        item == null ||
+        item === '' ||
+        typeof item === 'number' ||
+        typeof item === 'boolean' ||
+        (typeof item === 'string' && (!CODE_RE.test(item.trim()) || /^\d{4}-\d{2}-\d{2}/.test(item))));
+      if (node.length >= 4 && nonCodeCells.length >= 2) {
+        parsePositionalRow(node, rows, defaultProfile);
+        return;
+      }
       for (const item of node) {
         if (typeof item === 'string' || typeof item === 'number') {
           if (CODE_RE.test(String(item)) && !looksLikePhone(item)) pushRow(rows, item, null, null, defaultProfile);
