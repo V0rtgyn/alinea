@@ -223,6 +223,7 @@
     qrFallback: qs('#pay-qr-fallback'),
     payNote: qs('#pay-note'),
     payLink: qs('#pay-link'),
+    downloadQr: qs('#btn-download-qr'),
     payId: qs('#pay-id'),
     payPackage: qs('#pay-package'),
     payAmount: qs('#pay-amount'),
@@ -248,6 +249,9 @@
     failText: qs('#fail-text'),
     retry: qs('#btn-retry'),
 
+    resume: qs('#btn-resume-order'),
+    resumeNote: qs('#resume-note'),
+
     toastWrap: qs('#toast-wrap'),
   };
 
@@ -265,6 +269,41 @@
     eyeOn: false,
     submitting: false,
   };
+
+  const RESUME_KEY = 'alinea_hotspot_order_v1';
+
+  function saveOrderRef(order) {
+    try {
+      if (!order || !order.id) return;
+      window.localStorage.setItem(RESUME_KEY, JSON.stringify({ id: String(order.id), at: Date.now() }));
+    } catch (error) {
+      /* penyimpanan tidak tersedia */
+    }
+  }
+
+  function readOrderRef() {
+    try {
+      const raw = window.localStorage.getItem(RESUME_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !/^HS-[A-Za-z0-9-]{4,64}$/.test(String(data.id || ''))) return null;
+      if (Date.now() - Number(data.at || 0) > 3 * 60 * 60 * 1000) {
+        clearOrderRef();
+        return null;
+      }
+      return data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearOrderRef() {
+    try {
+      window.localStorage.removeItem(RESUME_KEY);
+    } catch (error) {
+      /* abaikan */
+    }
+  }
 
   const VIEW_META = {
     checkout: { kicker: 'Checkout', title: 'Konfirmasi pesanan' },
@@ -654,8 +693,19 @@
     const payload = { packageId: pkg.id };
     const name = clean(ui.buyerName?.value);
     const phone = clean(ui.buyerPhone?.value);
+    const phoneDigits = phone.replace(/\D+/g, '');
+    if (!/^0?8\d{8,13}$/.test(phoneDigits.replace(/^62/, '0'))) {
+      setButtonBusy(ui.payBtn, false);
+      showAlert(
+        ui.checkoutAlert,
+        'Nomor WhatsApp wajib diisi dengan benar, misalnya 082249337310. Kode voucher dikirim ke nomor ini.',
+        '',
+      );
+      ui.buyerPhone?.focus();
+      return;
+    }
     if (name) payload.name = name;
-    if (phone) payload.phone = phone;
+    payload.phone = phone;
 
     try {
       const data = await api('/api/hotspot/orders', {
@@ -686,6 +736,7 @@
 
   function showQrFallback(order) {
     if (ui.qrFrame) ui.qrFrame.hidden = true;
+    if (ui.downloadQr) ui.downloadQr.hidden = true;
     if (ui.qrLoading) ui.qrLoading.hidden = true;
     if (ui.qrImg) ui.qrImg.hidden = true;
 
@@ -730,9 +781,11 @@
     }
 
     ui.qrImg.hidden = true;
+    if (ui.downloadQr) ui.downloadQr.hidden = true;
     ui.qrImg.onload = () => {
       if (ui.qrLoading) ui.qrLoading.hidden = true;
       ui.qrImg.hidden = false;
+      if (ui.downloadQr) ui.downloadQr.hidden = false;
     };
     ui.qrImg.onerror = () => {
       showQrFallback(order);
@@ -846,6 +899,7 @@
 
   function showPayment(order) {
     state.order = Object.assign({}, order);
+    saveOrderRef(state.order);
     setView('payment');
     updatePaymentMeta();
     tickCountdown();
@@ -853,6 +907,96 @@
     if (ui.payNet) ui.payNet.textContent = '';
     startCountdown();
     startPolling();
+  }
+
+  function triggerDownload(href, filename) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = filename;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function downloadQr() {
+    const src = ui.qrImg && ui.qrImg.src;
+    if (!src) {
+      toast('Kode QR belum siap. Tunggu sebentar lalu coba lagi.');
+      return;
+    }
+    const name = 'qris-' + (clean(state.order && state.order.id) || Date.now()) + '.png';
+    if (src.startsWith('data:')) {
+      triggerDownload(src, name);
+      return;
+    }
+    try {
+      const res = await fetch(src, { mode: 'cors', credentials: 'omit' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, name);
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (error) {
+      // Lintas-origin tanpa CORS: buka di tab baru agar bisa disimpan manual.
+      triggerDownload(src, name);
+    }
+  }
+
+  function refreshResume() {
+    const ref = readOrderRef();
+    const visible = Boolean(ref) && !(ui.dialog && ui.dialog.open);
+    if (ui.resume) ui.resume.hidden = !visible;
+    if (ui.resumeNote) ui.resumeNote.hidden = !visible;
+  }
+
+  async function resumeOrder() {
+    const ref = readOrderRef();
+    if (!ref) {
+      refreshResume();
+      return;
+    }
+    setButtonBusy(ui.resume, true, 'Memuat pesanan…');
+    try {
+      const data = await api('/api/hotspot/orders/' + encodeURIComponent(ref.id));
+      const order = data && data.order;
+      if (!order || !order.id) throw new Error('Pesanan tidak ditemukan.');
+      const status = String(order.status || '').toUpperCase();
+
+      if (status === 'PAID') {
+        state.order = Object.assign({}, order);
+        if (ui.resume) ui.resume.hidden = true;
+        if (ui.resumeNote) ui.resumeNote.hidden = true;
+        openDialog();
+        renderSuccess();
+        if (orderCodes(order).length) {
+          stopPolling();
+        } else {
+          startPolling();
+        }
+        return;
+      }
+
+      if (status === 'PENDING') {
+        if (ui.resume) ui.resume.hidden = true;
+        if (ui.resumeNote) ui.resumeNote.hidden = true;
+        openDialog();
+        showPayment(order);
+        return;
+      }
+
+      clearOrderRef();
+      refreshResume();
+      openDialog();
+      applyOrder(order);
+    } catch (error) {
+      openDialog();
+      if (error && error.status === 404) clearOrderRef();
+      refreshResume();
+      showAlert(ui.checkoutAlert, friendlyMessage(error), '');
+    } finally {
+      setButtonBusy(ui.resume, false);
+    }
   }
 
   /* ---------------- success / failure ---------------- */
@@ -934,6 +1078,7 @@
           : 'Pembayaran tidak berhasil diproses. Silakan pilih paket lagi atau hubungi admin.');
     }
     stopCountdown();
+    clearOrderRef();
   }
 
   function applyOrder(order) {
@@ -1055,6 +1200,7 @@
       stopPolling();
       stopCountdown();
       document.body.classList.remove('has-dialog');
+      refreshResume();
       if (state.lastFocus && document.contains(state.lastFocus)) {
         state.lastFocus.focus({ preventScroll: true });
       }
@@ -1094,6 +1240,8 @@
     ui.copyCode?.addEventListener('click', copyVoucher);
     ui.copyInline?.addEventListener('click', copyVoucher);
     ui.loginNow?.addEventListener('click', loginWithVoucher);
+    ui.downloadQr?.addEventListener('click', downloadQr);
+    ui.resume?.addEventListener('click', resumeOrder);
 
     ui.grid?.addEventListener('click', (event) => {
       const button = event.target.closest('[data-buy]');
@@ -1111,6 +1259,7 @@
     wireLoginForm();
     wireDialog();
     wireActions();
+    refreshResume();
     loadConfig();
   }
 

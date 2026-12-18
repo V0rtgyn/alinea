@@ -263,6 +263,17 @@ ul { padding: 0; list-style: none; }
 .field { display: grid; gap: 7px; }
 .field > label { display: flex; align-items: baseline; gap: 6px; font-size: 0.78rem; color: var(--muted); font-weight: 500; }
 .field .opt { font-size: 0.68rem; color: var(--muted-2); font-weight: 400; }
+.field .req {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0a1626;
+  background: linear-gradient(135deg, #56e0ff, #7c8bff);
+  border-radius: 999px;
+  padding: 1px 7px;
+  margin-left: 4px;
+}
 input {
   width: 100%; background: rgba(5, 8, 15, 0.72); border: 1px solid var(--line);
   border-radius: 12px; padding: 12px 14px; font-size: 0.9rem; color: var(--text);
@@ -484,6 +495,51 @@ input:focus {
 }
 .qr-note { font-size: 0.78rem; color: var(--muted); max-width: 300px; }
 .qr-hint { text-align: center; font-size: 0.72rem; color: var(--muted-2); margin-top: -4px; }
+
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: -2px 0 2px;
+}
+.qr-actions .tiny { color: var(--muted-2); max-width: 24ch; text-align: center; }
+
+.pay-steps {
+  counter-reset: paystep;
+  display: grid;
+  gap: 7px;
+  margin: 4px 0 2px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid rgba(120, 220, 255, 0.14);
+  background: rgba(9, 22, 42, 0.5);
+  list-style: none;
+  font-size: 0.78rem;
+  line-height: 1.5;
+  color: #c6d6ec;
+}
+.pay-steps li {
+  position: relative;
+  padding-left: 26px;
+}
+.pay-steps li::before {
+  counter-increment: paystep;
+  content: counter(paystep);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 0.64rem;
+  font-weight: 700;
+  color: #06121f;
+  background: linear-gradient(135deg, #56e0ff, #7c8bff);
+}
 
 .pay-meta {
   display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line);
@@ -755,6 +811,12 @@ input:focus {
 
             <button class="btn btn-soft btn-block" id="btn-buy" type="button">Beli voucher baru</button>
 
+            <button class="btn btn-outline btn-block" id="btn-resume-order" type="button" hidden>
+              <svg aria-hidden="true"><use href="#i-qr"></use></svg>
+              Lanjutkan pesanan saya
+            </button>
+            <p class="tiny card-note" id="resume-note" hidden>Ada pesanan QRIS yang belum selesai di perangkat ini.</p>
+
             <p class="tiny card-note">Voucher berlaku sesuai paket. Butuh bantuan? <a data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a>.</p>
           </div>
         </div>
@@ -831,8 +893,9 @@ input:focus {
           </div>
 
           <div class="field">
-            <label for="buyer-phone">Nomor WhatsApp <span class="opt">(opsional)</span></label>
-            <input id="buyer-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx">
+            <label for="buyer-phone">Nomor WhatsApp <span class="req">wajib</span></label>
+            <input id="buyer-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required placeholder="08xxxxxxxxxx">
+            <span class="field-hint">Kode voucher dikirim ke nomor ini setelah pembayaran.</span>
           </div>
 
           <p class="tiny">Nominal mengikuti harga paket. Biaya kanal mengikuti ketentuan payment gateway.</p>
@@ -867,6 +930,18 @@ input:focus {
             <p class="qr-note" id="pay-note">Kode QR belum tersedia.</p>
             <a class="btn btn-outline btn-sm" id="pay-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka halaman pembayaran</a>
           </div>
+
+          <div class="qr-actions">
+            <button class="btn btn-outline btn-sm" id="btn-download-qr" type="button" hidden>Unduh QR</button>
+            <span class="tiny" id="qr-save-note">Simpan QR ini bila perlu membayar dari perangkat lain.</span>
+          </div>
+
+          <ol class="pay-steps">
+            <li>Unduh atau screenshot kode QR di atas.</li>
+            <li>Buka m-banking → QRIS → unggah gambar QR (atau pindai dari HP lain).</li>
+            <li>Jangan matikan WiFi. Aplikasi bank memakai data seluler, halaman ini tetap terhubung.</li>
+            <li>Setelah lunas, kode voucher tampil di sini dan dikirim ke WhatsApp Anda.</li>
+          </ol>
 
           <p class="qr-hint">Pindai dengan aplikasi m-banking atau e-wallet yang mendukung QRIS.</p>
 
@@ -1262,6 +1337,7 @@ Minimum version required to store current data is: `+i+`.
     qrFallback: qs('#pay-qr-fallback'),
     payNote: qs('#pay-note'),
     payLink: qs('#pay-link'),
+    downloadQr: qs('#btn-download-qr'),
     payId: qs('#pay-id'),
     payPackage: qs('#pay-package'),
     payAmount: qs('#pay-amount'),
@@ -1287,6 +1363,9 @@ Minimum version required to store current data is: `+i+`.
     failText: qs('#fail-text'),
     retry: qs('#btn-retry'),
 
+    resume: qs('#btn-resume-order'),
+    resumeNote: qs('#resume-note'),
+
     toastWrap: qs('#toast-wrap'),
   };
 
@@ -1304,6 +1383,41 @@ Minimum version required to store current data is: `+i+`.
     eyeOn: false,
     submitting: false,
   };
+
+  const RESUME_KEY = 'alinea_hotspot_order_v1';
+
+  function saveOrderRef(order) {
+    try {
+      if (!order || !order.id) return;
+      window.localStorage.setItem(RESUME_KEY, JSON.stringify({ id: String(order.id), at: Date.now() }));
+    } catch (error) {
+      /* penyimpanan tidak tersedia */
+    }
+  }
+
+  function readOrderRef() {
+    try {
+      const raw = window.localStorage.getItem(RESUME_KEY);
+      if (!raw) return null;
+      const data = JSON.parse(raw);
+      if (!data || !/^HS-[A-Za-z0-9-]{4,64}$/.test(String(data.id || ''))) return null;
+      if (Date.now() - Number(data.at || 0) > 3 * 60 * 60 * 1000) {
+        clearOrderRef();
+        return null;
+      }
+      return data;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function clearOrderRef() {
+    try {
+      window.localStorage.removeItem(RESUME_KEY);
+    } catch (error) {
+      /* abaikan */
+    }
+  }
 
   const VIEW_META = {
     checkout: { kicker: 'Checkout', title: 'Konfirmasi pesanan' },
@@ -1693,8 +1807,19 @@ Minimum version required to store current data is: `+i+`.
     const payload = { packageId: pkg.id };
     const name = clean(ui.buyerName?.value);
     const phone = clean(ui.buyerPhone?.value);
+    const phoneDigits = phone.replace(/\D+/g, '');
+    if (!/^0?8\d{8,13}$/.test(phoneDigits.replace(/^62/, '0'))) {
+      setButtonBusy(ui.payBtn, false);
+      showAlert(
+        ui.checkoutAlert,
+        'Nomor WhatsApp wajib diisi dengan benar, misalnya 082249337310. Kode voucher dikirim ke nomor ini.',
+        '',
+      );
+      ui.buyerPhone?.focus();
+      return;
+    }
     if (name) payload.name = name;
-    if (phone) payload.phone = phone;
+    payload.phone = phone;
 
     try {
       const data = await api('/api/hotspot/orders', {
@@ -1725,6 +1850,7 @@ Minimum version required to store current data is: `+i+`.
 
   function showQrFallback(order) {
     if (ui.qrFrame) ui.qrFrame.hidden = true;
+    if (ui.downloadQr) ui.downloadQr.hidden = true;
     if (ui.qrLoading) ui.qrLoading.hidden = true;
     if (ui.qrImg) ui.qrImg.hidden = true;
 
@@ -1769,9 +1895,11 @@ Minimum version required to store current data is: `+i+`.
     }
 
     ui.qrImg.hidden = true;
+    if (ui.downloadQr) ui.downloadQr.hidden = true;
     ui.qrImg.onload = () => {
       if (ui.qrLoading) ui.qrLoading.hidden = true;
       ui.qrImg.hidden = false;
+      if (ui.downloadQr) ui.downloadQr.hidden = false;
     };
     ui.qrImg.onerror = () => {
       showQrFallback(order);
@@ -1885,6 +2013,7 @@ Minimum version required to store current data is: `+i+`.
 
   function showPayment(order) {
     state.order = Object.assign({}, order);
+    saveOrderRef(state.order);
     setView('payment');
     updatePaymentMeta();
     tickCountdown();
@@ -1892,6 +2021,96 @@ Minimum version required to store current data is: `+i+`.
     if (ui.payNet) ui.payNet.textContent = '';
     startCountdown();
     startPolling();
+  }
+
+  function triggerDownload(href, filename) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = filename;
+    link.rel = 'noopener';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  }
+
+  async function downloadQr() {
+    const src = ui.qrImg && ui.qrImg.src;
+    if (!src) {
+      toast('Kode QR belum siap. Tunggu sebentar lalu coba lagi.');
+      return;
+    }
+    const name = 'qris-' + (clean(state.order && state.order.id) || Date.now()) + '.png';
+    if (src.startsWith('data:')) {
+      triggerDownload(src, name);
+      return;
+    }
+    try {
+      const res = await fetch(src, { mode: 'cors', credentials: 'omit' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      triggerDownload(url, name);
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+    } catch (error) {
+      // Lintas-origin tanpa CORS: buka di tab baru agar bisa disimpan manual.
+      triggerDownload(src, name);
+    }
+  }
+
+  function refreshResume() {
+    const ref = readOrderRef();
+    const visible = Boolean(ref) && !(ui.dialog && ui.dialog.open);
+    if (ui.resume) ui.resume.hidden = !visible;
+    if (ui.resumeNote) ui.resumeNote.hidden = !visible;
+  }
+
+  async function resumeOrder() {
+    const ref = readOrderRef();
+    if (!ref) {
+      refreshResume();
+      return;
+    }
+    setButtonBusy(ui.resume, true, 'Memuat pesanan…');
+    try {
+      const data = await api('/api/hotspot/orders/' + encodeURIComponent(ref.id));
+      const order = data && data.order;
+      if (!order || !order.id) throw new Error('Pesanan tidak ditemukan.');
+      const status = String(order.status || '').toUpperCase();
+
+      if (status === 'PAID') {
+        state.order = Object.assign({}, order);
+        if (ui.resume) ui.resume.hidden = true;
+        if (ui.resumeNote) ui.resumeNote.hidden = true;
+        openDialog();
+        renderSuccess();
+        if (orderCodes(order).length) {
+          stopPolling();
+        } else {
+          startPolling();
+        }
+        return;
+      }
+
+      if (status === 'PENDING') {
+        if (ui.resume) ui.resume.hidden = true;
+        if (ui.resumeNote) ui.resumeNote.hidden = true;
+        openDialog();
+        showPayment(order);
+        return;
+      }
+
+      clearOrderRef();
+      refreshResume();
+      openDialog();
+      applyOrder(order);
+    } catch (error) {
+      openDialog();
+      if (error && error.status === 404) clearOrderRef();
+      refreshResume();
+      showAlert(ui.checkoutAlert, friendlyMessage(error), '');
+    } finally {
+      setButtonBusy(ui.resume, false);
+    }
   }
 
   /* ---------------- success / failure ---------------- */
@@ -1973,6 +2192,7 @@ Minimum version required to store current data is: `+i+`.
           : 'Pembayaran tidak berhasil diproses. Silakan pilih paket lagi atau hubungi admin.');
     }
     stopCountdown();
+    clearOrderRef();
   }
 
   function applyOrder(order) {
@@ -2094,6 +2314,7 @@ Minimum version required to store current data is: `+i+`.
       stopPolling();
       stopCountdown();
       document.body.classList.remove('has-dialog');
+      refreshResume();
       if (state.lastFocus && document.contains(state.lastFocus)) {
         state.lastFocus.focus({ preventScroll: true });
       }
@@ -2133,6 +2354,8 @@ Minimum version required to store current data is: `+i+`.
     ui.copyCode?.addEventListener('click', copyVoucher);
     ui.copyInline?.addEventListener('click', copyVoucher);
     ui.loginNow?.addEventListener('click', loginWithVoucher);
+    ui.downloadQr?.addEventListener('click', downloadQr);
+    ui.resume?.addEventListener('click', resumeOrder);
 
     ui.grid?.addEventListener('click', (event) => {
       const button = event.target.closest('[data-buy]');
@@ -2150,6 +2373,7 @@ Minimum version required to store current data is: `+i+`.
     wireLoginForm();
     wireDialog();
     wireActions();
+    refreshResume();
     loadConfig();
   }
 

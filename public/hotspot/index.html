@@ -140,6 +140,12 @@
 
             <button class="btn btn-soft btn-block" id="btn-buy" type="button">Beli voucher baru</button>
 
+            <button class="btn btn-outline btn-block" id="btn-resume-order" type="button" hidden>
+              <svg aria-hidden="true"><use href="#i-qr"></use></svg>
+              Lanjutkan pesanan saya
+            </button>
+            <p class="tiny card-note" id="resume-note" hidden>Ada pesanan QRIS yang belum selesai di perangkat ini.</p>
+
             <p class="tiny card-note">Voucher berlaku sesuai paket. Butuh bantuan? <a data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a>.</p>
           </div>
         </div>
@@ -216,8 +222,9 @@
           </div>
 
           <div class="field">
-            <label for="buyer-phone">Nomor WhatsApp <span class="opt">(opsional)</span></label>
-            <input id="buyer-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx">
+            <label for="buyer-phone">Nomor WhatsApp <span class="req">wajib</span></label>
+            <input id="buyer-phone" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" required placeholder="08xxxxxxxxxx">
+            <span class="field-hint">Kode voucher dikirim ke nomor ini setelah pembayaran.</span>
           </div>
 
           <p class="tiny">Nominal mengikuti harga paket. Biaya kanal mengikuti ketentuan payment gateway.</p>
@@ -252,6 +259,18 @@
             <p class="qr-note" id="pay-note">Kode QR belum tersedia.</p>
             <a class="btn btn-outline btn-sm" id="pay-link" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka halaman pembayaran</a>
           </div>
+
+          <div class="qr-actions">
+            <button class="btn btn-outline btn-sm" id="btn-download-qr" type="button" hidden>Unduh QR</button>
+            <span class="tiny" id="qr-save-note">Simpan QR ini bila perlu membayar dari perangkat lain.</span>
+          </div>
+
+          <ol class="pay-steps">
+            <li>Unduh atau screenshot kode QR di atas.</li>
+            <li>Buka m-banking → QRIS → unggah gambar QR (atau pindai dari HP lain).</li>
+            <li>Jangan matikan WiFi. Aplikasi bank memakai data seluler, halaman ini tetap terhubung.</li>
+            <li>Setelah lunas, kode voucher tampil di sini dan dikirim ke WhatsApp Anda.</li>
+          </ol>
 
           <p class="qr-hint">Pindai dengan aplikasi m-banking atau e-wallet yang mendukung QRIS.</p>
 
