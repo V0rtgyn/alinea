@@ -516,6 +516,24 @@
   const importText = $('import-text');
   const importFileName = $('import-file-name');
 
+  function describeJsonKeys(text) {
+    try {
+      const parsed = JSON.parse(String(text || '').replace(/^\uFEFF/, ''));
+      if (Array.isArray(parsed)) {
+        const first = parsed.find((item) => item && typeof item === 'object');
+        const keys = first ? Object.keys(first).slice(0, 8) : [];
+        return keys.length ? ` Struktur array, kunci baris: ${keys.join(', ')}.` : '';
+      }
+      if (parsed && typeof parsed === 'object') {
+        const keys = Object.keys(parsed).slice(0, 8);
+        return keys.length ? ` Kunci terdeteksi: ${keys.join(', ')}.` : '';
+      }
+    } catch (error) {
+      return ' Isi file bukan JSON yang valid.';
+    }
+    return '';
+  }
+
   async function loadImportFile(file) {
     if (!file) return;
     const resultEl = $('import-result');
@@ -531,7 +549,9 @@
       resultEl.hidden = false;
       resultEl.classList.remove('error');
       if (!rows.length) {
-        resultEl.textContent = `File ${file.name} terbaca, tetapi tidak ada kode voucher yang dikenali.`;
+        resultEl.textContent =
+          `File ${file.name} terbaca, tetapi tidak ada kode voucher yang dikenali.` +
+          describeJsonKeys(text);
         resultEl.classList.add('error');
       } else if (rows.length > 2000) {
         resultEl.textContent = `File ${file.name} berisi ${rows.length} voucher, melebihi batas 2000 per impor.`;
@@ -618,10 +638,23 @@
   });
 
   const CODE_RE = /^[A-Za-z0-9_-]{3,64}$/;
+  const CODE_FIELDS = ['code', 'kode', 'username', 'user', 'voucher', 'kodepelanggan', 'login', 'kodevoucher'];
+  const PROFILE_FIELDS = ['profile', 'profil', 'namaprofile', 'paket', 'profile_name', 'hotspotprofile', 'profname'];
+  const PRICE_FIELDS = ['price', 'harga', 'hargajual', 'jual'];
+  const META_KEYS = new Set([
+    'status', 'success', 'message', 'pesan', 'data', 'result', 'results', 'total', 'count',
+    'meta', 'error', 'errors', 'rows', 'users', 'items', 'vouchers', 'list', 'page', 'pages',
+    'limit', 'offset', 'profile', 'profil', 'price', 'harga', 'info',
+  ]);
+
+  function looksLikePhone(value) {
+    return /^(?:\+?62|0)8\d{7,12}$/.test(String(value || '').replace(/[\s-]/g, ''));
+  }
 
   function pushRow(rows, rawCode, rawProfile, rawPrice, defaultProfile) {
     const code = String(rawCode == null ? '' : rawCode).trim();
     if (!code || !CODE_RE.test(code)) return;
+    if (looksLikePhone(code)) return;
     if (/^(code|kode|username|user)$/i.test(code)) return;
     const profile = String(rawProfile == null ? '' : rawProfile).trim() || defaultProfile;
     if (!profile) return;
@@ -640,51 +673,68 @@
     return undefined;
   }
 
-  function findVoucherList(node, depth = 0) {
-    if (Array.isArray(node)) return node;
-    if (!node || typeof node !== 'object' || depth > 3) return null;
-    const preferred = ['vouchers', 'items', 'rows', 'users', 'result', 'data'];
-    for (const key of preferred) {
-      if (key in node) {
-        const found = findVoucherList(node[key], depth + 1);
-        if (found) return found;
+  /** Kumpulkan voucher dari struktur JSON apa pun: array, objek bersarang, atau map kode -> detail. */
+  function collectVoucherRows(node, rows, defaultProfile, depth = 0) {
+    if (node == null || depth > 6) return;
+    if (Array.isArray(node)) {
+      for (const item of node) {
+        if (typeof item === 'string' || typeof item === 'number') {
+          if (CODE_RE.test(String(item)) && !looksLikePhone(item)) pushRow(rows, item, null, null, defaultProfile);
+        } else {
+          collectVoucherRows(item, rows, defaultProfile, depth + 1);
+        }
       }
+      return;
     }
+    if (typeof node !== 'object') return;
+
+    const profile = firstField(node, PROFILE_FIELDS);
+    let code = firstField(node, CODE_FIELDS);
+    if (code == null && profile != null) code = firstField(node, ['name', 'nama']);
+
+    if (code != null && code !== '') {
+      pushRow(rows, code, profile, firstField(node, PRICE_FIELDS), defaultProfile);
+      return;
+    }
+
+    const keys = Object.keys(node).filter((key) => !key.startsWith('_'));
+    const everyValueObject = keys.length > 0 && keys.every((key) => node[key] && typeof node[key] === 'object');
+    const everyKeyNumeric = keys.length > 0 && keys.every((key) => /\d/.test(key));
+    const keyedByCode = keys.length > 0 &&
+      keys.every((key) => CODE_RE.test(key) && !looksLikePhone(key) && !META_KEYS.has(key.toLowerCase())) &&
+      (everyValueObject || everyKeyNumeric);
+    if (keyedByCode) {
+      for (const key of keys) {
+        const value = node[key];
+        if (value && typeof value === 'object') {
+          pushRow(rows, key, firstField(value, PROFILE_FIELDS) || profile,
+            firstField(value, PRICE_FIELDS), defaultProfile);
+        } else {
+          pushRow(rows, key, profile, null, defaultProfile);
+        }
+      }
+      return;
+    }
+
     for (const value of Object.values(node)) {
-      const found = findVoucherList(value, depth + 1);
-      if (found) return found;
+      collectVoucherRows(value, rows, defaultProfile, depth + 1);
     }
-    return null;
   }
 
   function parseJsonImport(text, defaultProfile) {
     let parsed;
     try {
-      parsed = JSON.parse(text);
+      parsed = JSON.parse(text.replace(/^\uFEFF/, ''));
     } catch (error) {
       return null;
     }
-    const items = findVoucherList(parsed) || [parsed];
-    if (!Array.isArray(items)) return null;
-
     const rows = [];
-    for (const item of items) {
-      if (item == null) continue;
-      if (typeof item === 'string' || typeof item === 'number') {
-        pushRow(rows, item, null, null, defaultProfile);
-        continue;
-      }
-      if (typeof item !== 'object') continue;
-      const code = firstField(item, ['code', 'kode', 'username', 'user', 'voucher', 'kodepelanggan']);
-      const profile = firstField(item, ['profile', 'profil', 'namaprofile', 'paket', 'profile_name', 'hotspotprofile']);
-      const price = firstField(item, ['price', 'harga', 'hargajual', 'jual']);
-      pushRow(rows, code, profile, price, defaultProfile);
-    }
+    collectVoucherRows(parsed, rows, defaultProfile);
     return rows;
   }
 
   function parseImport(text, defaultProfile) {
-    const source = String(text || '').trim();
+    const source = String(text || '').replace(/^\uFEFF/, '').trim();
     if (!source) return [];
 
     if (source.startsWith('{') || source.startsWith('[')) {
