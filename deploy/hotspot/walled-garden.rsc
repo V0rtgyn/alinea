@@ -46,7 +46,7 @@ add name=alinea-hg-window policy=read,write,policy,test source={
   :local seen "hg-seen"
   :local done "hg-done"
   :foreach h in=[/ip hotspot host find] do={
-    :local a [/ip hotspot host get $h address]
+    :local a [:tostr [/ip hotspot host get $h address]]
     :if ([:len $a] > 0) do={
       :local auth [/ip hotspot host get $h authorized]
       # Hanya host baru (uptime < 60 detik) yang boleh membuka jendela.
@@ -68,7 +68,7 @@ add name=alinea-hg-window policy=read,write,policy,test source={
   # Setelah jendela habis, putuskan conntrack lama agar koneksi WhatsApp
   # yang sudah established tidak bertahan tanpa batas.
   :foreach s in=[/ip firewall address-list find where list=$seen] do={
-    :local a [/ip firewall address-list get $s address]
+    :local a [:tostr [/ip firewall address-list get $s address]]
     :if ([:len [/ip firewall address-list find where list=$win address=$a]] = 0) do={
       :if ([:len [/ip firewall address-list find where list=$done address=$a]] = 0) do={
         :if ([:len [/ip hotspot active find where address=$a]] = 0) do={

@@ -41,7 +41,7 @@ secara manual.
 
 ## 4. Terapkan walled garden + jendela bayar 5 menit
 
-Berkas `deploy/hotspot/walled-garden.rsc` **dibangun** dari katalog
+Berkas `deploy/hotspot/walled-garden.rsc` (butuh **RouterOS 7.x**) **dibangun** dari katalog
 `deploy/hotspot/payment-domains.json` (108 root domain: WhatsApp, e-wallet,
 bank nasional, bank daerah, QRIS/gateway). Jangan edit `.rsc` manual:
 
