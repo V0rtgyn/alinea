@@ -97,6 +97,17 @@ muncul otomatis di halaman login selama ±3 jam dan menyimpan ID order di
 `localStorage`, sehingga status dan kode voucher tetap bisa dibuka setelah WiFi
 dimatikan atau halaman tertutup.
 
+**Jendela gratis 5 menit.** Sebelum login, perangkat hanya boleh membuka portal
+Alinea dan — selama 5 menit sejak pertama terlihat — domain WhatsApp, e-wallet,
+m-banking, dan QRIS. Daftar domain dikelola di
+`deploy/hotspot/payment-domains.json` dan dibangun menjadi
+`deploy/hotspot/walled-garden.rsc` oleh `scripts/build-walled-garden.js`.
+Implementasinya memakai `src-address-list=hg-window` pada
+`/ip hotspot walled-garden ip`: scheduler menambahkan IP host baru ke
+`hg-window` (`timeout=5m`) dan menandainya di `hg-seen` (`timeout=2h`) agar
+reconnect tidak menambah waktu. Setelah jendela habis, halaman login tetap
+terbuka tetapi aplikasi bank/WhatsApp tidak bisa menjangkau internet.
+
 Urutan status:
 
 ```
