@@ -102,11 +102,15 @@ Alinea dan — selama 5 menit sejak pertama terlihat — domain WhatsApp, e-wall
 m-banking, dan QRIS. Daftar domain dikelola di
 `deploy/hotspot/payment-domains.json` dan dibangun menjadi
 `deploy/hotspot/walled-garden.rsc` oleh `scripts/build-walled-garden.js`.
-Implementasinya memakai `src-address-list=hg-window` pada
-`/ip hotspot walled-garden ip`: scheduler menambahkan IP host baru ke
+Implementasinya: satu aturan `/ip hotspot walled-garden ip` berisi
+`dst-address-list=hg-pay src-address-list=hg-window`. Scheduler
+`alinea-hg-window` menambahkan IP host baru (uptime < 1 menit, belum login) ke
 `hg-window` (`timeout=5m`) dan menandainya di `hg-seen` (`timeout=2h`) agar
-reconnect tidak menambah waktu. Setelah jendela habis, halaman login tetap
-terbuka tetapi aplikasi bank/WhatsApp tidak bisa menjangkau internet.
+reconnect tidak menambah waktu; scheduler `alinea-hg-pay` mengisi `hg-pay` dari
+cache DNS router untuk semua nama yang berakhiran domain katalog (pengganti
+wildcard, karena `walled-garden ip` tidak mendukung `dst-host=*.domain`).
+Setelah jendela habis, halaman login tetap terbuka tetapi aplikasi
+bank/WhatsApp tidak bisa menjangkau internet.
 
 Urutan status:
 

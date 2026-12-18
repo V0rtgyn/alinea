@@ -41,7 +41,7 @@ secara manual.
 
 ## 4. Terapkan walled garden + jendela bayar 5 menit
 
-Berkas `deploy/hotspot/walled-garden.rsc` (butuh **RouterOS 7.x**) **dibangun** dari katalog
+Berkas `deploy/hotspot/walled-garden.rsc` (butuh **RouterOS 7.x**, diuji di 7.24.8) **dibangun** dari katalog
 `deploy/hotspot/payment-domains.json` (108 root domain: WhatsApp, e-wallet,
 bank nasional, bank daerah, QRIS/gateway). Jangan edit `.rsc` manual:
 
@@ -57,42 +57,61 @@ Upload `deploy/hotspot/walled-garden.rsc` ke router, lalu:
 
 Yang dipasang skrip ini:
 
-1. **Portal selalu terbuka** — `alineanetwork.id`, `www`, dan
-   `pay.tristan.center`, tanpa batas waktu, agar halaman login/status/kode tetap
-   bisa dibuka walau jendela gratis habis.
-2. **Domain pembayaran hanya untuk `src-address-list=hg-window`** — WhatsApp
-   (`*.whatsapp.net`, `*.whatsapp.com`, `wa.me`, `*.fbcdn.net`), e-wallet,
-   m-banking, dan QRIS/gateway. Client di luar daftar tidak bisa membuka domain
-   itu sebelum login.
-3. **Jendela 5 menit otomatis** — scheduler `alinea-hg-window` (interval 10s)
-   memindai `/ip hotspot host`. Hanya host baru (uptime < 60 detik) yang
-   terautentikasi=false yang dimasukkan ke `hg-window` dengan `timeout=5m`, lalu
-   ditandai di `hg-seen` (`timeout=2h`) supaya disconnect/reconnect tidak memberi
-   jendela baru. Saat jendela habis, conntrack host tersebut diputus sekali
-   (ditandai `hg-done`) agar koneksi WhatsApp yang sudah established tidak
-   bertahan tanpa batas.
+1. **Portal selalu terbuka** — `alineanetwork.id` + seluruh subdomainnya
+   (`*.alineanetwork.id`) dan `pay.tristan.center`, tanpa batas waktu, agar
+   halaman login/status/kode tetap bisa dibuka walau jendela gratis habis.
+   Ini memakai tabel `/ip hotspot walled-garden` (host-form) karena hanya tabel
+   itu yang mendukung wildcard.
+2. **Domain pembayaran lewat address-list `hg-pay`** — WhatsApp, e-wallet,
+   m-banking, dan QRIS/gateway (108 root domain). Satu-satunya aturan di
+   `/ip hotspot walled-garden ip` adalah:
+
+   ```
+   add action=accept dst-address-list=hg-pay src-address-list=hg-window
+   ```
+
+   Client di luar `hg-window` tidak bisa membuka domain pembayaran sebelum
+   login.
+3. **`hg-pay` diisi dari cache DNS router** — scheduler `alinea-hg-pay`
+   (interval 5s) memindai `/ip dns cache`, lalu memasukkan semua IP dari nama
+   yang berakhiran salah satu root domain katalog (termasuk subdomain dan
+   CNAME/CDN-nya) dengan `timeout=20m`. Ini pengganti wildcard: walled-garden
+   ip **tidak mendukung** `dst-host=*.domain` (entry seperti itu ditandai
+   INVALID di RouterOS 7.24). Saat impor, apex + `www.` dari setiap domain
+   juga di-resolve langsung supaya aplikasi bisa konek tanpa menunggu.
+4. **Jendela 5 menit otomatis** — scheduler `alinea-hg-window` (interval 10s)
+   memindai `/ip hotspot host`. Hanya host baru (uptime < 1 menit) dengan
+   `authorized=false` yang dimasukkan ke `hg-window` (`timeout=5m`) dan
+   ditandai di `hg-seen` (`timeout=2h`) supaya disconnect/reconnect tidak
+   memberi jendela baru. Saat jendela habis, conntrack host tersebut diputus
+   sekali (ditandai `hg-done`) agar koneksi WhatsApp yang sudah established
+   tidak bertahan tanpa batas.
 
 Cek status:
 
 ```routeros
-/ip hotspot walled-garden ip print where comment~"alinea-hg"
+/ip hotspot walled-garden print where comment~"alinea-hg"
+/ip hotspot walled-garden ip print
+/ip firewall address-list print count-only where list="hg-pay"
 /ip firewall address-list print where list="hg-window"
 /ip firewall address-list print where list="hg-seen"
 /ip firewall address-list print where list="hg-done"
-/system scheduler print where name="alinea-hg-window"
+/system scheduler print where name~"alinea-hg"
 ```
 
 Uji:
 
 1. Dari perangkat baru (belum login), buka `https://wa.me` → harus terbuka.
-2. Tunggu >5 menit → `https://wa.me` gagal, tetapi halaman login hotspot tetap
+2. Cek IP perangkat muncul di `hg-window` dengan sisa waktu < 5 menit.
+3. Tunggu >5 menit → `https://wa.me` gagal, tetapi halaman login hotspot tetap
    terbuka.
-3. Login dengan voucher → internet normal (batas hanya berlaku sebelum login).
-4. Untuk mengulang uji dari perangkat yang sama:
+4. Login dengan voucher → internet normal (batas hanya berlaku sebelum login).
+5. Untuk mengulang uji dari perangkat yang sama:
 
 ```routeros
 /ip firewall address-list remove [find where list="hg-window"]
 /ip firewall address-list remove [find where list="hg-seen"]
+/ip firewall address-list remove [find where list="hg-done"]
 ```
 
 ### Batasan yang perlu diketahui
@@ -102,18 +121,21 @@ Uji:
   bank yang gagal dibuka, tambahkan domainnya ke `payment-domains.json` lalu
   build + impor ulang. Cek domain yang dipakai aplikasi dari log DNS router
   (`/ip dns cache print where name~"bank"`).
+- **Domain yang belum pernah di-resolve** belum ada di `hg-pay`, jadi koneksi
+  pertama bisa tertunda sampai 5 detik (interval scheduler). Setelah itu
+  alamatnya bertahan 20 menit.
 - **Jangan menambahkan domain CDN umum** (`*.googleapis.com`, `*.cloudflare.com`,
   `*.akamai.net`) — itu membuka jalan internet gratis, bukan hanya pembayaran.
 - **MAC acak (randomized MAC)** memberi IP baru sehingga bisa mendapat jendela
-  baru. Bila ini menjadi masalah, aktifkan pendataan MAC di router atau naikkan
-  `SEEN_TIMEOUT` di generator.
+  baru (dibatasi `hg-seen` 2 jam per IP). Bila ini menjadi masalah, aktifkan
+  pendataan MAC di router atau naikkan `SEEN_TIME` di generator.
 - **DNS over HTTPS/DoT** (Private DNS di Android) melewati resolver router dan
   tidak bisa di-walled-garden. Jika pembeli memakai Private DNS, minta
   menonaktifkannya sementara.
 - Aplikasi yang memerlukan Play Integrity/Play Services bisa tetap menolak
   transaksi walau domain bank sudah terbuka; ini di luar kendali walled garden.
-- Walled garden berbasis alamat IP hasil resolusi `dst-host`; jika sebuah bank
-  berpindah CDN, tunggu cache DNS router kedaluwarsa atau `/ip dns cache flush`.
+- Walled garden berbasis alamat IP hasil cache DNS; jika sebuah bank berpindah
+  CDN, alamat baru masuk otomatis saat client melakukan resolusi berikutnya.
 
 
 ## 5. Konfigurasi server
@@ -199,6 +221,7 @@ belum terjual, ekspor CSV, daftar order, dan tombol **Penuhi** untuk order
 | Stok habis | Pool lokal kosong atau kurang dari jumlah bundel | Pembelian baru ditolak sampai stok cukup diimpor. Order yang telanjur `PAID` tanpa kode terisi otomatis saat impor |
 | Halaman tampil tanpa gaya | `login.html` tidak lengkap atau CSP router | Build ulang dan upload ulang; jangan memisahkan CSS/JS |
 | Pembayaran tidak terkonfirmasi | Webhook URL salah atau signature gagal | Pastikan callback `https://alineanetwork.id/api/hotspot/payment/callback` dan webhook secret benar. Cek `GET /api/hotspot/health` (`payment.webhookConfigured`) |
-| WhatsApp/m-banking tidak bisa dibuka | `hg-window` habis (>5 menit) atau domain belum ada di katalog | Cek `/ip firewall address-list print where list="hg-window"`. Tambah domain ke `payment-domains.json`, build, impor ulang |
-| Semua situs terbuka sebelum login | `hg-window`/`hg-seen` berisi IP lama atau walled-garden terlalu lebar | Jangan tambah domain CDN umum; bersihkan kedua list lalu uji ulang |
+| WhatsApp/m-banking tidak bisa dibuka | `hg-window` habis (>5 menit), IP belum ada di `hg-pay`, atau domain belum masuk katalog | Cek `/ip firewall address-list print where list="hg-window"` dan `... list="hg-pay"`. Tambah domain ke `payment-domains.json`, build, impor ulang |
+| `hg-pay` kosong | Belum ada resolusi DNS untuk domain katalog, atau scheduler mati | `/system scheduler print where name="alinea-hg-pay"`, lalu akses satu domain katalog dan cek lagi |
+| Semua situs terbuka sebelum login | `hg-window`/`hg-seen` berisi IP lama atau walled-garden terlalu lebar | Jangan tambah domain CDN umum; bersihkan ketiga list lalu uji ulang |
 | Pembeli memakai Private DNS | DoT/DoH melewati resolver router | Minta nonaktifkan Private DNS sementara, atau gunakan jaringan lain untuk bayar |

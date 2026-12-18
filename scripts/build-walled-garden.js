@@ -2,18 +2,26 @@
 /**
  * Bangun skrip RouterOS untuk walled garden hotspot Alinea:
  *
- *  - Portal Alinea selalu terbuka (sebelum login).
+ *  - Portal Alinea selalu terbuka (sebelum login, tanpa batas waktu).
  *  - WhatsApp, e-wallet, m-banking, dan QRIS/gateway hanya terbuka untuk
  *    client yang sedang berada di address-list `hg-window`.
  *  - `hg-window` diisi otomatis oleh scheduler: setiap host hotspot baru
  *    mendapat jendela 5 menit sejak pertama terlihat. Setelah itu akses ke
  *    domain pembayaran ditutup, sementara halaman login tetap bisa dibuka.
  *
+ * Catatan penting soal desain:
+ * `/ip hotspot walled-garden ip` TIDAK mendukung wildcard `*.domain` (entry
+ * seperti itu ditandai INVALID), sedangkan `/ip hotspot walled-garden`
+ * (host-form) mendukung wildcard tetapi tidak punya `src-address-list`.
+ * Karena itu domain pembayaran tidak didaftarkan per domain, melainkan lewat
+ * address-list `hg-pay` yang diisi dari cache DNS router: setiap nama yang
+ * berakhiran salah satu domain katalog ikut dimasukkan (termasuk subdomain
+ * dan CDN-nya). Hanya client di `hg-window` yang boleh memakai `hg-pay`.
+ *
  * Pemakaian:
  *   bun scripts/build-walled-garden.js
  *   bun scripts/build-walled-garden.js --out deploy/hotspot/walled-garden.rsc
  */
-import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -25,8 +33,21 @@ const DEFAULT_OUT = path.join(ROOT, 'deploy/hotspot/walled-garden.rsc');
 const WINDOW = 'hg-window';
 const SEEN = 'hg-seen';
 const DONE = 'hg-done';
-const WINDOW_SECONDS = '5m';
-const SEEN_TIMEOUT = '2h';
+const PAY = 'hg-pay';
+const WINDOW_TIME = '5m';
+const SEEN_TIME = '2h';
+const PAY_TIME = '20m';
+const PAY_MAX = 2000;
+const PAY_INTERVAL = '5s';
+
+// Host yang di-resolve saat impor, supaya aplikasi langsung bisa konek tanpa
+// menunggu pemindaian cache DNS pertama.
+const BOOTSTRAP_EXTRA = [
+  'web.whatsapp.com',
+  'g.whatsapp.net',
+  'v.whatsapp.net',
+  'api.whatsapp.com',
+];
 
 function parseArgs(argv) {
   const args = { out: DEFAULT_OUT };
@@ -52,12 +73,15 @@ function normalizeDomain(value) {
     .replace(/\.$/, '');
 }
 
-function hostEntries(domain, prefix, extra = '') {
-  const comment = `comment="alinea-hg-${prefix}"`;
-  return [
-    `add action=accept ${extra}dst-host=${domain} ${comment}`,
-    `add action=accept ${extra}dst-host="*.${domain}" ${comment}`,
-  ];
+function escapeRegex(domain) {
+  // RouterOS memproses escape di dalam string: `\\.` di berkas = `\.` untuk regex.
+  return domain.replace(/[.*+?^${}()|[\]\\]/g, '\\\\$&');
+}
+
+function chunk(list, size) {
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
 }
 
 function main() {
@@ -82,121 +106,203 @@ function main() {
     if (domains.length) groups.push({ id: group.id, label: group.label, domains });
   }
 
-  const total = [...seen].length;
-  const out = [];
+  const domains = [...seen];
+  const total = domains.length;
+  const payRegex = '(^|\\\\.)(' + domains.map(escapeRegex).join('|') + ')\\\\$';
 
-  out.push('# ============================================================');
-  out.push('# Alinea Hotspot - walled garden portal + jendela bayar 5 menit');
-  out.push(`# Dibangun oleh scripts/build-walled-garden.js dari ${path.relative(ROOT, CATALOG)}`);
-  out.push('# JANGAN edit berkas ini manual: ubah katalog lalu build ulang.');
-  out.push('#');
-  out.push('# Kebutuhan: RouterOS 7.x (src-address-list pada walled-garden ip).');
-  out.push('#');
-  out.push('# Cara pakai:');
-  out.push('#   1. Upload berkas ini ke router (Files).');
-  out.push('#   2. /import file-name=walled-garden.rsc');
-  out.push('#   3. Cek: /ip hotspot walled-garden ip print where comment~"alinea-hg"');
-  out.push('#           /ip firewall address-list print where list="hg-window"');
-  out.push('#');
-  out.push('# Idempotensi: impor ulang akan menghapus entry Alinea yang lama lebih');
-  out.push('# dulu, jadi aman dijalankan berkali-kali.');
-  out.push('# ============================================================');
-  out.push('');
+  const bootstrap = [];
+  for (const domain of domains) {
+    bootstrap.push(domain);
+    bootstrap.push(`www.${domain}`);
+  }
+  bootstrap.push(...BOOTSTRAP_EXTRA);
+
+  const out = [];
+  const push = (...lines) => out.push(...lines);
+
+  push(
+    '# ============================================================',
+    '# Alinea Hotspot - walled garden portal + jendela bayar 5 menit',
+    `# Dibangun oleh scripts/build-walled-garden.js dari ${path.relative(ROOT, CATALOG)}`,
+    '# JANGAN edit berkas ini manual: ubah katalog lalu build ulang.',
+    '#',
+    '# Kebutuhan: RouterOS 7.x (src-address-list + dst-address-list pada',
+    '# walled-garden ip). Diuji pada 7.24.8.',
+    '#',
+    '# Cara pakai:',
+    '#   1. Upload berkas ini ke router (Files).',
+    '#   2. /import file-name=walled-garden.rsc',
+    '#   3. Cek: /ip firewall address-list print where list="hg-window"',
+    '#           /ip hotspot walled-garden print where comment~"alinea-hg"',
+    '#           /system scheduler print where name~"alinea-hg"',
+    '#',
+    '# Idempotensi: impor ulang menghapus konfigurasi Alinea yang lama lebih',
+    '# dulu, jadi aman dijalankan berkali-kali.',
+    '# ============================================================',
+    '',
+  );
 
   // --- Bersihkan konfigurasi lama -----------------------------------------
-  out.push('# --- 0. Bersihkan konfigurasi Alinea sebelumnya ---');
-  out.push('/ip hotspot walled-garden');
-  out.push('remove [find where comment~"alinea-hg"]');
-  out.push('remove [find where comment~"alinea-hotspot"]');
-  out.push('');
-  out.push('/ip hotspot walled-garden ip');
-  out.push('remove [find where comment~"alinea-hg"]');
-  out.push('remove [find where comment~"alinea-hotspot"]');
-  out.push('');
-  out.push('/system scheduler remove [find where name="alinea-hg-window"]');
-  out.push('/system script remove [find where name="alinea-hg-window"]');
-  out.push('');
+  push(
+    '# --- 0. Bersihkan konfigurasi Alinea sebelumnya ---',
+    '/ip hotspot walled-garden',
+    'remove [find where comment~"alinea-hg"]',
+    'remove [find where comment~"alinea-hotspot"]',
+    '',
+    '/ip hotspot walled-garden ip',
+    'remove [find where comment~"alinea-hg"]',
+    'remove [find where comment~"alinea-hotspot"]',
+    '',
+    '/system scheduler remove [find where name~"alinea-hg"]',
+    '/system script remove [find where name~"alinea-hg"]',
+    '',
+    `/ip firewall address-list remove [find where list="${PAY}"]`,
+    `/ip firewall address-list remove [find where list="${WINDOW}"]`,
+    `/ip firewall address-list remove [find where list="${SEEN}"]`,
+    `/ip firewall address-list remove [find where list="${DONE}"]`,
+    '',
+  );
 
   // --- Portal selalu terbuka ----------------------------------------------
-  out.push('# --- 1. Portal Alinea: selalu terbuka, tanpa batas waktu ---');
-  out.push('# Diperlukan agar halaman login, status pesanan, dan panduan tetap bisa');
-  out.push('# dibuka setelah jendela 5 menit habis.');
-  out.push('/ip hotspot walled-garden ip');
-  out.push('add action=accept dst-host=alineanetwork.id comment="alinea-hg-portal"');
-  out.push('add action=accept dst-host="*.alineanetwork.id" comment="alinea-hg-portal"');
-  // Halaman checkout TristanPay (pay_url) tetap terbuka agar fallback QR berfungsi.
-  out.push('add action=accept dst-host=pay.tristan.center comment="alinea-hg-portal"');
-  out.push('add action=accept dst-host="*.pay.tristan.center" comment="alinea-hg-portal"');
-  out.push('');
+  push(
+    '# --- 1. Portal Alinea: selalu terbuka, tanpa batas waktu ---',
+    '# Host-form walled garden mendukung wildcard, jadi seluruh subdomain',
+    '# portal ikut terbuka. Diperlukan agar halaman login/status/kode tetap',
+    '# bisa dibuka setelah jendela 5 menit habis.',
+    '/ip hotspot walled-garden',
+    'add dst-host=alineanetwork.id action=allow comment="alinea-hg-portal"',
+    'add dst-host="*.alineanetwork.id" action=allow comment="alinea-hg-portal"',
+    'add dst-host=pay.tristan.center action=allow comment="alinea-hg-portal"',
+    'add dst-host="*.pay.tristan.center" action=allow comment="alinea-hg-portal"',
+    '',
+  );
 
   // --- Jendela 5 menit ----------------------------------------------------
-  out.push('# --- 2. Jendela 5 menit untuk host hotspot baru ---');
-  out.push('# Scheduler memindai /ip hotspot host. Host yang belum pernah melihat');
-  out.push('# jendela dimasukkan ke "hg-window" (timeout 5m) dan ditandai di');
-  out.push('# "hg-seen" (timeout 2h) agar reconnect tidak memberi waktu tambahan.');
-  out.push('/system script');
-  out.push('add name=alinea-hg-window policy=read,write,policy,test source={');
-  out.push(`  :local win "${WINDOW}"`);
-  out.push(`  :local seen "${SEEN}"`);
-  out.push(`  :local done "${DONE}"`);
-  out.push('  :foreach h in=[/ip hotspot host find] do={');
-  out.push('    :local a [/ip hotspot host get $h address]');
-  out.push('    :if ([:len $a] > 0) do={');
-  out.push('      :local auth [/ip hotspot host get $h authorized]');
-  out.push('      # Hanya host baru (uptime < 60 detik) yang boleh membuka jendela.');
-  out.push('      :local up [/ip hotspot host get $h uptime]');
-  out.push('      :local fresh true');
-  out.push('      :foreach c in={"m";"h";"d";"w"} do={');
-  out.push('        :if ([:typeof [:find $up $c]] != "nil") do={ :set fresh false }');
-  out.push('      }');
-  out.push('      :if ($auth = false) do={');
-  out.push('        :if ($fresh = true) do={');
-  out.push('          :if ([:len [/ip firewall address-list find where list=$seen address=$a]] = 0) do={');
-  out.push(`            /ip firewall address-list add list=$win address=$a timeout=${WINDOW_SECONDS} comment="alinea-hg-window"`);
-  out.push(`            /ip firewall address-list add list=$seen address=$a timeout=${SEEN_TIMEOUT} comment="alinea-hg-seen"`);
-  out.push('          }');
-  out.push('        }');
-  out.push('      }');
-  out.push('    }');
-  out.push('  }');
-  out.push('  # Setelah jendela habis, putuskan conntrack lama agar koneksi WhatsApp');
-  out.push('  # yang sudah established tidak bertahan tanpa batas.');
-  out.push('  :foreach s in=[/ip firewall address-list find where list=$seen] do={');
-  out.push('    :local a [/ip firewall address-list get $s address]');
-  out.push('    :if ([:len [/ip firewall address-list find where list=$win address=$a]] = 0) do={');
-  out.push('      :if ([:len [/ip firewall address-list find where list=$done address=$a]] = 0) do={');
-  out.push('        :if ([:len [/ip hotspot active find where address=$a]] = 0) do={');
-  out.push('          :local cs [/ip firewall connection find where src-address~("^" . $a . ":")]');
-  out.push('          :if ([:len $cs] > 0) do={ /ip firewall connection remove $cs }');
-  out.push('          /ip firewall address-list add list=$done address=$a timeout=2h comment="alinea-hg-done"');
-  out.push('        }');
-  out.push('      }');
-  out.push('    }');
-  out.push('  }');
-  out.push('}');
-  out.push('');
-  out.push('/system scheduler');
-  out.push(`add name=alinea-hg-window interval=10s on-event="/system script run alinea-hg-window" policy=read,write,policy,test comment="alinea-hg-window"`);
-  out.push('');
+  push(
+    '# --- 2. Jendela 5 menit untuk host hotspot baru ---',
+    '# Scheduler memindai /ip hotspot host. Host baru yang belum terautentikasi',
+    `# dimasukkan ke "${WINDOW}" (timeout ${WINDOW_TIME}) dan ditandai di`,
+    `# "${SEEN}" (timeout ${SEEN_TIME}) agar reconnect tidak memberi jendela baru.`,
+    '# Saat jendela habis, conntrack host tsb diputus sekali (ditandai',
+    `# "${DONE}") supaya koneksi WhatsApp yang sudah established tidak`,
+    '# bertahan tanpa batas.',
+    '/system script',
+    'add name=alinea-hg-window policy=read,write,policy,test source={',
+    `  :local win "${WINDOW}"`,
+    `  :local seen "${SEEN}"`,
+    `  :local done "${DONE}"`,
+    '  :foreach h in=[/ip hotspot host find] do={',
+    '    :local a [:tostr [/ip hotspot host get $h address]]',
+    '    :if ([:len $a] > 0) do={',
+    '      :local auth [/ip hotspot host get $h authorized]',
+    '      # Hanya host yang baru terlihat (uptime < 1 menit) yang dibuka',
+    '      # jendelanya; host lama tidak boleh dapat jendela baru.',
+    '      :local up [/ip hotspot host get $h uptime]',
+    '      :if ($auth = false and $up < 1m) do={',
+    '        :if ([:len [/ip firewall address-list find where list=$seen address=$a]] = 0) do={',
+    `          /ip firewall address-list add list=$win address=$a timeout=${WINDOW_TIME} comment="alinea-hg-window"`,
+    `          /ip firewall address-list add list=$seen address=$a timeout=${SEEN_TIME} comment="alinea-hg-seen"`,
+    '        }',
+    '      }',
+    '    }',
+    '  }',
+    '  :foreach s in=[/ip firewall address-list find where list=$seen] do={',
+    '    :local sa [:tostr [/ip firewall address-list get $s address]]',
+    '    :if ([:len [/ip firewall address-list find where list=$win address=$sa]] = 0) do={',
+    '      :if ([:len [/ip firewall address-list find where list=$done address=$sa]] = 0) do={',
+    '        :if ([:len [/ip hotspot active find where address=$sa]] = 0) do={',
+    '          :local cs [/ip firewall connection find where src-address~("^" . $sa . ":")]',
+    '          :if ([:len $cs] > 0) do={ /ip firewall connection remove $cs }',
+    `          /ip firewall address-list add list=$done address=$sa timeout=${SEEN_TIME} comment="alinea-hg-done"`,
+    '        }',
+    '      }',
+    '    }',
+    '  }',
+    '}',
+    '',
+    '/system scheduler',
+    'add name=alinea-hg-window interval=10s on-event="/system script run alinea-hg-window" policy=read,write,policy,test comment="alinea-hg-window"',
+    '',
+  );
 
-  // --- Domain pembayaran --------------------------------------------------
-  out.push('# --- 3. Domain pembayaran: hanya untuk src-address-list=hg-window ---');
-  out.push(`# Total ${total} root domain; setiap root menghasilkan entry apex + wildcard.`);
-  out.push('# Katalog: deploy/hotspot/payment-domains.json');
-  out.push('/ip hotspot walled-garden ip');
-  for (const group of groups) {
-    out.push('');
-    out.push(`# ${group.label} (${group.domains.length} domain)`);
-    for (const domain of group.domains) {
-      for (const line of hostEntries(domain, group.id, `src-address-list=${WINDOW} `)) {
-        out.push(line);
-      }
-    }
+  // --- Address list domain pembayaran -------------------------------------
+  push(
+    '# --- 3. Isi "hg-pay" dari cache DNS router ---',
+    `# Semua nama yang berakhiran salah satu dari ${total} root domain katalog`,
+    '# (termasuk subdomain dan CDN-nya) dimasukkan ke address-list hg-pay.',
+    '# Ini pengganti wildcard, karena walled-garden ip tidak mendukungnya.',
+    '/system script',
+    'add name=alinea-hg-pay policy=read,write,policy,test source={',
+    `  :local re "${payRegex}"`,
+    `  :local pay "${PAY}"`,
+    `  :local max ${PAY_MAX}`,
+    '  :if ([/ip firewall address-list print count-only where list=$pay] > $max) do={',
+    '    :log warning "alinea-hg-pay: address-list penuh, pemindaian dilewati"',
+    '    :return',
+    '  }',
+    '  :local n 0',
+    '  :foreach e in=[/ip dns cache find] do={',
+    '    :local nm [:tostr [/ip dns cache get $e name]]',
+    '    :if ($nm ~ $re) do={',
+    '      :local t [:tostr [/ip dns cache get $e type]]',
+    '      :local ip ""',
+    '      :if ($t = "A") do={',
+    '        :set ip [:tostr [/ip dns cache get $e data]]',
+    '      }',
+    '      :if ($t = "CNAME") do={',
+    '        # Subdomain bank sering CNAME ke CDN: resolve targetnya.',
+    '        :local tg [:tostr [/ip dns cache get $e data]]',
+    '        :if ([:pick $tg ([:len $tg] - 1)] = ".") do={ :set tg [:pick $tg 0 ([:len $tg] - 1)] }',
+    '        :do { :set ip [:resolve $tg] } on-error={ :set ip "" }',
+    '      }',
+    '      :if ([:len $ip] > 0) do={',
+    '        :if ([:len [/ip firewall address-list find where list=$pay address=$ip]] = 0) do={',
+    `          /ip firewall address-list add list=$pay address=$ip timeout=${PAY_TIME} comment="alinea-hg-pay"`,
+    '          :set n ($n + 1)',
+    '        }',
+    '      }',
+    '    }',
+    '  }',
+    '  :if ($n > 0) do={ :log info ("alinea-hg-pay: " . $n . " alamat baru") }',
+    '}',
+    '',
+    '/system scheduler',
+    `add name=alinea-hg-pay interval=${PAY_INTERVAL} on-event="/system script run alinea-hg-pay" policy=read,write,policy,test comment="alinea-hg-pay"`,
+    '',
+  );
+
+  // --- Aturan walled garden ------------------------------------------------
+  push(
+    '# --- 4. Aturan walled garden: hg-pay hanya untuk hg-window ---',
+    `# Satu aturan untuk ${total} root domain (via address-list). Client di luar`,
+    `# "${WINDOW}" tidak bisa membuka WhatsApp/e-wallet/m-banking sebelum login.`,
+    '/ip hotspot walled-garden ip',
+    `add action=accept dst-address-list=${PAY} src-address-list=${WINDOW} comment="alinea-hg-pay-window"`,
+    '',
+  );
+
+  // --- Bootstrap resolusi awal --------------------------------------------
+  push(
+    '# --- 5. Resolusi awal (apex + www) supaya aplikasi langsung bisa konek ---',
+    `# Entry ini hanya berlaku untuk client di "${WINDOW}"; setelah ${PAY_TIME}`,
+    '# scheduler di atas yang memperbarui daftar dari cache DNS.',
+    `/ip firewall address-list`,
+  );
+  for (const part of chunk(bootstrap, 12)) {
+    push(`:foreach d in={${part.map((d) => `"${d}"`).join(';')}} do={`);
+    push('  :do {');
+    push('    :local ip [:resolve $d]');
+    push(`    :if ([:len [/ip firewall address-list find where list="${PAY}" address=$ip]] = 0) do={`);
+    push(`      /ip firewall address-list add list="${PAY}" address=$ip timeout=1h comment="alinea-hg-pay"`);
+    push('    }');
+    push('  } on-error={}');
+    push('}');
   }
-  out.push('');
+  push('');
 
   writeFileSync(args.out, out.join('\n'), 'utf8');
   console.log(`[walled-garden] ${groups.length} grup, ${total} root domain, ${out.length} baris`);
+  console.log(`[walled-garden] bootstrap: ${bootstrap.length} host`);
   console.log(`[walled-garden] keluaran: ${path.relative(ROOT, args.out)}`);
 }
 
