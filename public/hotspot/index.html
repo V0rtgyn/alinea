@@ -29,6 +29,10 @@
       <a class="hs-brand" href="https://alineanetwork.id" aria-label="Alinea Network — situs utama">
         <img src="/assets/alinea-logo-landscape-header-dark.svg" alt="Alinea Network" width="198" height="52">
       </a>
+      <nav class="hs-nav" aria-label="Navigasi halaman">
+        <a href="#paket">Paket</a>
+        <a href="#faq">FAQ</a>
+      </nav>
       <div class="hs-head-actions">
         <span class="hotspot-pill"><span class="dot" aria-hidden="true"></span> HOTSPOT</span>
         <a class="btn btn-ghost hs-wa" data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">
@@ -77,6 +81,7 @@
         </div>
 
         <div class="hero-card">
+          <div class="hero-col">
           <div class="login-card">
             <div class="card-topline">
               <span class="mono">Akses hotspot</span>
@@ -148,6 +153,24 @@
 
             <p class="tiny card-note">Voucher berlaku sesuai paket. Butuh bantuan? <a data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">Chat WhatsApp</a>.</p>
           </div>
+
+          <aside class="mac-hint" aria-labelledby="mac-hint-title">
+            <span class="mac-hint-ico" aria-hidden="true"><svg><use href="#i-phone"></use></svg></span>
+            <div class="mac-hint-body">
+              <strong id="mac-hint-title">Himbauan: pakai MAC perangkat, matikan MAC acak</strong>
+              <p>
+                Sebelum menghubungkan, matikan opsi <b>MAC acak / Private Wi-Fi Address</b> di HP Anda.
+                Dengan MAC asli, perangkat tidak dianggap baru setiap tersambung, sehingga akses gratis
+                5 menit tidak terbuang dan voucher tidak perlu login ulang.
+              </p>
+              <ul class="mac-hint-steps">
+                <li><b>Android:</b> Setelan → Wi-Fi → jaringan ini → ikon gerigi → Privasi → <b>Gunakan MAC perangkat</b>.</li>
+                <li><b>iPhone:</b> Setelan → Wi-Fi → ikon ⓘ di jaringan ini → <b>Alamat Wi-Fi Privat</b> → Matikan.</li>
+              </ul>
+              <p class="mac-hint-foot">Setelah diubah, lupakan lalu sambungkan ulang jaringan ini. Panduan lengkap ada di <a href="#faq">FAQ</a>.</p>
+            </div>
+          </aside>
+          </div>
         </div>
       </div>
     </section>
@@ -180,11 +203,117 @@
         <p class="pkg-note">Harga sudah termasuk pajak sesuai ketentuan. Voucher berlaku mulai dari login pertama dan mengikuti masa aktif paket. Pembayaran diproses melalui QRIS.</p>
       </div>
     </section>
+
+    <section class="section faq-section" id="faq">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="kicker">FAQ</p>
+            <h2>Pertanyaan yang sering muncul.</h2>
+          </div>
+          <p class="section-sub">Belum terjawab? Chat admin lewat WhatsApp, biasanya dibalas pada jam kerja.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>Bagaimana cara masuk dengan voucher?</summary>
+            <div class="faq-a">
+              <p>Masukkan kode voucher pada kolom <b>Kode voucher</b>, lalu tekan <b>Hubungkan</b>. Bila voucher memakai password, buka <b>Pakai password berbeda</b> dan isi passwordnya. Setelah berhasil, halaman status akan menampilkan sisa masa aktif Anda.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Kenapa WhatsApp, e-wallet, dan m-banking hanya terbuka 5 menit?</summary>
+            <div class="faq-a">
+              <p>Sebelum login, setiap perangkat mendapat <b>akses gratis 5 menit</b> ke WhatsApp, e-wallet, m-banking, dan QRIS supaya Anda bisa membayar voucher. Setelah 5 menit, akses ke aplikasi tersebut ditutup, tetapi halaman login dan status pesanan Alinea tetap bisa dibuka.</p>
+              <p>Login dengan voucher akan membuka akses internet penuh sesuai paket. Bila waktu 5 menit habis sebelum pembayaran selesai, sambungkan ulang perangkat atau hubungi admin.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Bagaimana cara mengatur MAC perangkat (mematikan MAC acak)?</summary>
+            <div class="faq-a">
+              <p>MAC acak membuat perangkat dianggap baru setiap kali tersambung, sehingga jendela 5 menit bisa terbuang dan sesi voucher perlu login ulang. Gunakan MAC asli perangkat:</p>
+              <ul class="faq-ul">
+                <li><b>Android:</b> Setelan → Wi-Fi → ketuk jaringan hotspot → ikon gerigi/detail → <b>Privasi</b> atau <b>Alamat MAC</b> → pilih <b>Gunakan MAC perangkat</b>.</li>
+                <li><b>iPhone/iPad:</b> Setelan → Wi-Fi → ikon ⓘ di kanan nama jaringan → <b>Alamat Wi-Fi Privat</b> → matikan.</li>
+                <li><b>Windows:</b> Setelan → Jaringan &amp; Internet → Wi-Fi → jaringan hotspot → <b>Alamat MAC acak</b> → Nonaktif.</li>
+              </ul>
+              <p>Setelah diubah, pilih <b>Lupakan jaringan</b> lalu sambungkan ulang. Bila opsi ini dikunci (misalnya perangkat kantor), hubungi admin agar didaftarkan manual.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Sudah bayar, tapi kode voucher belum muncul.</summary>
+            <div class="faq-a">
+              <p>Pembayaran QRIS biasanya terverifikasi otomatis dalam beberapa detik. Halaman pembayaran akan menampilkan kode setelah statusnya <b>lunas</b>, dan kode juga dikirim ke nomor WhatsApp yang Anda isi saat checkout.</p>
+              <p>Bila lebih dari 5 menit belum muncul, tekan <b>Lanjutkan pesanan saya</b> di halaman login (tersimpan ±3 jam di perangkat yang sama), atau kirim Order ID Anda ke admin lewat WhatsApp.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Kode voucher ditolak atau password salah.</summary>
+            <div class="faq-a">
+              <p>Periksa hal berikut:</p>
+              <ul class="faq-ul">
+                <li>Kode diketik tanpa spasi dan huruf besar/kecil tidak berpengaruh.</li>
+                <li>Voucher belum pernah dipakai di perangkat lain.</li>
+                <li>Masa aktif voucher belum habis.</li>
+                <li>Bila voucher tidak memakai password, kolom password harus dikosongkan.</li>
+              </ul>
+              <p>Jika masih ditolak, kirim kode voucher dan waktu percobaan ke admin untuk diperiksa.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Berapa lama voucher berlaku dan sejak kapan dihitung?</summary>
+            <div class="faq-a">
+              <p>Masa aktif dihitung sejak <b>login pertama</b>, bukan sejak pembelian. Paket 6 jam, 12 jam, 7 hari, dan 1 bulan berjalan terus sampai habis walaupun perangkat dimatikan. Sisa waktu tampil di halaman status setelah login.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Bisa dipakai di berapa perangkat?</summary>
+            <div class="faq-a">
+              <p>Satu kode voucher untuk satu perangkat pada satu waktu. Untuk beberapa perangkat sekaligus, beli paket bundel (jumlah voucher lebih dari satu) atau hubungi admin untuk paket khusus.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>QRIS kedaluwarsa atau nominalnya tidak sesuai.</summary>
+            <div class="faq-a">
+              <p>Kode QRIS berlaku sekitar <b>30 menit</b>. Bila kedaluwarsa, buat pesanan baru dari halaman paket. Pastikan nominal yang dibayar sama dengan total di halaman pembayaran; nominal berbeda tidak akan terverifikasi otomatis dan perlu dicek manual oleh admin.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Pembayaran apa saja yang didukung?</summary>
+            <div class="faq-a">
+              <p>Semua aplikasi yang mendukung <b>QRIS</b>: m-banking (BCA, Mandiri, BRI, BNI, BSI, dan bank lain), e-wallet (GoPay, OVO, DANA, ShopeePay, LinkAja), serta aplikasi pembayaran lain. Pembayaran diproses melalui gateway QRIS.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Apakah data saya aman?</summary>
+            <div class="faq-a">
+              <p>Kami hanya menyimpan nama (opsional) dan nomor WhatsApp untuk pengiriman kode voucher serta keperluan bantuan. Nomor tidak dipakai untuk promosi tanpa persetujuan. Rincian ada di <a href="https://alineanetwork.id/legal/kebijakan-privasi.html" target="_blank" rel="noopener noreferrer">kebijakan privasi</a>.</p>
+            </div>
+          </details>
+
+          <details class="faq-item">
+            <summary>Masih butuh bantuan?</summary>
+            <div class="faq-a">
+              <p>Hubungi admin Alinea lewat WhatsApp <a data-wa href="https://wa.me/6282249337310" target="_blank" rel="noopener noreferrer">6282249337310</a>. Sertakan nama perangkat, perkiraan waktu kejadian, dan kode voucher/Order ID bila ada agar penanganan lebih cepat.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="hs-footer">
     <div class="wrap hs-footer-inner">
-      <p class="tiny">Layanan hotspot ini disediakan oleh Alinea Network. Penggunaan tunduk pada kebijakan penggunaan wajar. <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">alineanetwork.id</a></p>
+      <p class="tiny">Layanan hotspot ini disediakan oleh Alinea Network. Penggunaan tunduk pada kebijakan penggunaan wajar. <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">alineanetwork.id</a> · <a href="#faq">FAQ</a></p>
       <div class="hs-footer-meta">
         <span>Didukung oleh PT. Sinergi Multidata Utama</span>
         <a href="https://alineanetwork.id" target="_blank" rel="noopener noreferrer">Kembali ke situs <span aria-hidden="true">→</span></a>
@@ -360,6 +489,7 @@
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M15 5.5A1.5 1.5 0 0 0 13.5 4h-8A1.5 1.5 0 0 0 4 5.5v8A1.5 1.5 0 0 0 5.5 15" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 5.5h3M10 18.5h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.8" fill="none" stroke="currentColor" stroke-width="1.6"/></symbol>
     <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M4 4l16 16M9.9 5.9A10.5 10.5 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.2 7.6A17 17 0 0 0 2.5 12S6 18.5 12 18.5c1.3 0 2.5-.3 3.6-.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>

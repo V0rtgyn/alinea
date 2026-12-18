@@ -20,9 +20,13 @@ Dari root repository:
 bun scripts/build-hotspot.js --api-base https://alineanetwork.id
 ```
 
-Hasil: `deploy/hotspot/login.html` (sekitar 300 KiB, CSS/JS/logo sudah inline).
+Hasil: `deploy/hotspot/login.html` (sekitar 350 KiB, CSS/JS/logo sudah inline).
 Build ulang setiap kali `public/hotspot/` berubah. Jangan edit `login.html`
 secara manual.
+
+Halaman login memuat: form voucher, tombol beli QRIS, **himbauan MAC perangkat**
+(matikan MAC acak agar perangkat tidak dianggap baru), dan **FAQ** berisi
+pertanyaan umum (login, pembayaran, masa aktif, MAC, kontak admin).
 
 ## 3. Unggah ke router
 

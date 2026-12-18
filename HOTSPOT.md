@@ -90,6 +90,11 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
    diimpor. Ini penting untuk pembeli yang membayar dengan data seluler lalu
    mematikan WiFi hotspot: kode tetap mereka terima.
 
+Halaman login juga memuat himbauan untuk memakai **MAC perangkat** (mematikan
+MAC acak / Private Wi-Fi Address) supaya perangkat tidak dianggap baru setiap
+tersambung, serta bagian **FAQ** (login, pembayaran, masa aktif, MAC, kontak
+admin) yang bisa dibuka tanpa JavaScript.
+
 Di sisi halaman, pembeli yang membayar dari perangkat yang sama (mis. lewat
 m-banking di HP yang sedang terhubung hotspot) bisa menekan **Unduh QR** lalu
 mengunggah gambar QRIS ke aplikasi bank. Tombol **Lanjutkan pesanan saya**
