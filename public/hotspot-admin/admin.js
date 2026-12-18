@@ -521,7 +521,10 @@
     const rows = parseImport($('import-text').value, defaultProfile);
     resultEl.hidden = true;
     if (!rows.length) {
-      resultEl.textContent = 'Tidak ada baris voucher yang bisa dibaca.';
+      const looksJson = /^[[{]/.test($('import-text').value.trim());
+      resultEl.textContent = looksJson
+        ? 'JSON tidak valid atau tidak berisi kode voucher yang dikenali.'
+        : 'Tidak ada baris voucher yang bisa dibaca.';
       resultEl.classList.add('error');
       resultEl.hidden = false;
       return;
@@ -554,22 +557,87 @@
     }
   });
 
-  function parseImport(text, defaultProfile) {
+  const CODE_RE = /^[A-Za-z0-9_-]{3,64}$/;
+
+  function pushRow(rows, rawCode, rawProfile, rawPrice, defaultProfile) {
+    const code = String(rawCode == null ? '' : rawCode).trim();
+    if (!code || !CODE_RE.test(code)) return;
+    if (/^(code|kode|username|user)$/i.test(code)) return;
+    const profile = String(rawProfile == null ? '' : rawProfile).trim() || defaultProfile;
+    if (!profile) return;
+    const row = { code: code.toUpperCase(), profile };
+    const price = Number(rawPrice);
+    if (Number.isFinite(price) && price > 0) row.price = price;
+    rows.push(row);
+  }
+
+  function firstField(obj, keys) {
+    for (const key of keys) {
+      for (const name of Object.keys(obj)) {
+        if (name.toLowerCase() === key) return obj[name];
+      }
+    }
+    return undefined;
+  }
+
+  function findVoucherList(node, depth = 0) {
+    if (Array.isArray(node)) return node;
+    if (!node || typeof node !== 'object' || depth > 3) return null;
+    const preferred = ['vouchers', 'items', 'rows', 'users', 'result', 'data'];
+    for (const key of preferred) {
+      if (key in node) {
+        const found = findVoucherList(node[key], depth + 1);
+        if (found) return found;
+      }
+    }
+    for (const value of Object.values(node)) {
+      const found = findVoucherList(value, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  }
+
+  function parseJsonImport(text, defaultProfile) {
+    let parsed;
+    try {
+      parsed = JSON.parse(text);
+    } catch (error) {
+      return null;
+    }
+    const items = findVoucherList(parsed) || [parsed];
+    if (!Array.isArray(items)) return null;
+
     const rows = [];
-    const lines = String(text || '').split(/\r?\n/);
-    for (const raw of lines) {
+    for (const item of items) {
+      if (item == null) continue;
+      if (typeof item === 'string' || typeof item === 'number') {
+        pushRow(rows, item, null, null, defaultProfile);
+        continue;
+      }
+      if (typeof item !== 'object') continue;
+      const code = firstField(item, ['code', 'kode', 'username', 'user', 'voucher', 'kodepelanggan']);
+      const profile = firstField(item, ['profile', 'profil', 'namaprofile', 'paket', 'profile_name', 'hotspotprofile']);
+      const price = firstField(item, ['price', 'harga', 'hargajual', 'jual']);
+      pushRow(rows, code, profile, price, defaultProfile);
+    }
+    return rows;
+  }
+
+  function parseImport(text, defaultProfile) {
+    const source = String(text || '').trim();
+    if (!source) return [];
+
+    if (source.startsWith('{') || source.startsWith('[')) {
+      const jsonRows = parseJsonImport(source, defaultProfile);
+      if (jsonRows) return jsonRows;
+    }
+
+    const rows = [];
+    for (const raw of source.split(/\r?\n/)) {
       const line = raw.trim();
       if (!line || line.startsWith('#')) continue;
       const parts = line.split(/[,;\t]/).map((s) => s.trim());
-      const code = parts[0];
-      if (!code || !/^[A-Za-z0-9_-]{3,64}$/.test(code)) continue;
-      if (/^(code|kode)$/i.test(code)) continue;
-      const profile = parts[1] || defaultProfile;
-      if (!profile) continue;
-      const row = { code: code.toUpperCase(), profile };
-      const price = Number(parts[2]);
-      if (Number.isFinite(price) && price > 0) row.price = price;
-      rows.push(row);
+      pushRow(rows, parts[0], parts[1], parts[2], defaultProfile);
     }
     return rows;
   }

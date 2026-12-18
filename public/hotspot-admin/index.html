@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05070d">
 <title>Dashboard Voucher — Alinea Hotspot</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
-<link rel="stylesheet" href="/admin.css?v=3">
+<link rel="stylesheet" href="/admin.css?v=4">
 </head>
 <body>
 <div class="aurora" aria-hidden="true"></div>
@@ -96,7 +96,7 @@
       <form class="import-box" id="import-form" hidden>
         <div class="import-grid">
           <label>Teks voucher
-            <textarea id="import-text" rows="5" placeholder="A3K7BX9P&#10;B7M2QX4R&#10;atau: kode,profil,harga"></textarea>
+            <textarea id="import-text" rows="5" placeholder="A3K7BX9P&#10;B7M2QX4R&#10;atau: kode,profil,harga&#10;atau tempel JSON hasil ekspor RLRadius"></textarea>
           </label>
           <div class="import-side">
             <label>Profil default
@@ -106,7 +106,7 @@
               <input id="import-batch" placeholder="rlradius-2026-12">
             </label>
             <button class="btn btn-primary btn-sm" type="submit" id="import-submit">Impor ke pool</button>
-            <p class="hint">Satu baris satu kode. Format CSV <code>kode,profil,harga</code> juga diterima.</p>
+            <p class="hint">Satu baris satu kode, CSV <code>kode,profil,harga</code>, atau JSON hasil ekspor RLRadius.</p>
           </div>
         </div>
         <p class="import-result" id="import-result" hidden></p>
@@ -176,6 +176,6 @@
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script src="/admin.js?v=3"></script>
+<script src="/admin.js?v=4"></script>
 </body>
 </html>
