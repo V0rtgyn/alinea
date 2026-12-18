@@ -68,13 +68,13 @@ add name=alinea-hg-window policy=read,write,policy,test source={
   # Setelah jendela habis, putuskan conntrack lama agar koneksi WhatsApp
   # yang sudah established tidak bertahan tanpa batas.
   :foreach s in=[/ip firewall address-list find where list=$seen] do={
-    :local a [:tostr [/ip firewall address-list get $s address]]
-    :if ([:len [/ip firewall address-list find where list=$win address=$a]] = 0) do={
-      :if ([:len [/ip firewall address-list find where list=$done address=$a]] = 0) do={
-        :if ([:len [/ip hotspot active find where address=$a]] = 0) do={
-          :local cs [/ip firewall connection find where src-address~("^" . $a . ":")]
+    :local sa [:tostr [/ip firewall address-list get $s address]]
+    :if ([:len [/ip firewall address-list find where list=$win address=$sa]] = 0) do={
+      :if ([:len [/ip firewall address-list find where list=$done address=$sa]] = 0) do={
+        :if ([:len [/ip hotspot active find where address=$sa]] = 0) do={
+          :local cs [/ip firewall connection find where src-address~("^" . $sa . ":")]
           :if ([:len $cs] > 0) do={ /ip firewall connection remove $cs }
-          /ip firewall address-list add list=$done address=$a timeout=2h comment="alinea-hg-done"
+          /ip firewall address-list add list=$done address=$sa timeout=2h comment="alinea-hg-done"
         }
       }
     }
