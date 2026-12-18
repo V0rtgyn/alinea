@@ -49,11 +49,12 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
 
 1. Halaman memuat `GET /api/hotspot/config`: brand, paket aktif, harga, dan
    stok per profile.
-2. Pengguna memilih paket dan mengisi nama/WhatsApp (opsional), lalu halaman
-   memanggil `POST /api/hotspot/orders`. Paket bisa berupa **bundel** beberapa
-   voucher (mis. 5 kode 1 jam untuk memenuhi minimum Rp10.000 TristanPay).
-   Bila stok voucher kurang dari jumlah bundel, server menolak lebih awal
-   dengan `409`.
+2. Pengguna memilih paket dan mengisi nama/WhatsApp, lalu halaman
+   memanggil `POST /api/hotspot/orders`. Bila `WAGATEWAY_DEVICE_TOKEN` diisi,
+   nomor WhatsApp **wajib** karena kode voucher dikirim ke nomor itu. Paket
+   bisa berupa **bundel** beberapa voucher (mis. 5 kode 1 jam untuk memenuhi
+   minimum Rp10.000 TristanPay). Bila stok voucher kurang dari jumlah bundel,
+   server menolak lebih awal dengan `409`.
 3. Server memvalidasi paket, mengambil **harga dari server** (bukan dari
    browser), membuat transaksi QRIS di TristanPay, lalu menyimpan order
    `PENDING` beserta `qris_content` (payload EMVCo).
@@ -83,6 +84,12 @@ lalu diimpor ke pool lokal. Lihat bagian [4](#4-kenapa-pool-voucher).
    `fulfillPaidOrders`).
 5. Polling berikutnya menampilkan kode voucher. Kode juga dikirim pada respons
    status order, tetapi hanya untuk order tersebut.
+6. Bila `WAGATEWAY_DEVICE_TOKEN` diisi, kode voucher dikirim ke WhatsApp pembeli
+   **sekali per order** (`whatsappSentAt`). Pengiriman bersifat best effort:
+   maksimal 3 percobaan, jeda 60 detik, kegagalan tidak menghalangi pembayaran.
+   Order yang semula `awaiting_stock` dikirimi WhatsApp setelah batch voucher
+   diimpor. Ini penting untuk pembeli yang membayar dengan data seluler lalu
+   mematikan WiFi hotspot: kode tetap mereka terima.
 
 Urutan status:
 
@@ -223,6 +230,8 @@ Diambil dari `.env.example`. Nilai rahasia hanya di server.
 | `TRISTANPAY_PAY_METHOD` | `ID_QRIS` | Metode pembayaran |
 | `TRISTANPAY_MIN_AMOUNT` | `10000` | Batas minimum platform |
 | `TRISTANPAY_MAX_AMOUNT` | `50000000` | Batas maksimum platform |
+| `WAGATEWAY_BASE_URL` | `https://wagateway.tristan.center` | Basis Tristan WhatsApp Gateway |
+| `WAGATEWAY_DEVICE_TOKEN` | kosong | Token perangkat gateway; bila diisi, kode voucher dikirim via WhatsApp dan nomor WA wajib saat checkout |
 
 Catatan:
 
