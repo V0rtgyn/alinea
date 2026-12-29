@@ -6,7 +6,8 @@
   "description": "Website interaktif Alinea Network — ISP Majalengka. Dukungan PT. Sinergi Multidata Utama.",
   "scripts": {
     "start": "bun server.js",
-    "dev": "bun --watch server.js"
+    "dev": "bun --watch server.js",
+    "test": "bun test"
   },
   "dependencies": {
     "leaflet": "^1.9.4",

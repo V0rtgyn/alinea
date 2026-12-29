@@ -8,7 +8,7 @@ set -euo pipefail
 
 PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PVE_HOST="${PVE_HOST:-root@10.0.32.36}"
-PVE_KEY="${PVE_KEY:-/root/.ssh/id_ed25519_pve}"
+PVE_KEY="${PVE_KEY:-/root/.ssh/id_ed25519_deploy_pve}"
 CTID="${CTID:-165}"
 REMOTE_DIR="${REMOTE_DIR:-/opt/alinea}"
 SERVICE="${SERVICE:-alinea-web}"

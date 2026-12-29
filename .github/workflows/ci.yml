@@ -1,0 +1,118 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Syntax check server.js
+        run: bun --check server.js
+        env:
+          SESSION_SECRET: bun-check-placeholder-hanya-untuk-syntax-check
+
+      - name: Syntax check frontend app.js
+        run: bun --check public/assets/app.js
+
+      - name: Syntax check hotspot lib
+        run: |
+          bun --check lib/hotspot/router.js
+          bun --check lib/hotspot/service.js
+          bun --check lib/hotspot/store.js
+
+      - name: Jalankan semua tes
+        run: bun test
+
+  filter:
+    runs-on: ubuntu-latest
+    outputs:
+      hotspot: ${{ steps.changes.outputs.hotspot }}
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: dorny/paths-filter@v3
+        id: changes
+        with:
+          filters: |
+            hotspot:
+              - 'public/hotspot/**'
+
+  build-hotspot:
+    needs: [filter]
+    if: needs.filter.outputs.hotspot == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v1
+
+      - name: Install dependencies
+        run: bun install
+
+      - name: Build halaman login hotspot
+        run: bun scripts/build-hotspot.js --api-base https://alineanetwork.id
+
+      - name: Verifikasi output login.html
+        run: |
+          test -f deploy/hotspot/login.html
+          if grep -E '\.\/hotspot\.(css|js)' deploy/hotspot/login.html; then
+            echo "::error::deploy/hotspot/login.html masih mengandung referensi ./hotspot.css atau ./hotspot.js"
+            exit 1
+          fi
+          echo "OK: deploy/hotspot/login.html tersedia dan self-contained (tanpa referensi ./hotspot.css atau ./hotspot.js)"
+
+  security-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Cek .env tidak di-commit (harus ada di .gitignore)
+        run: |
+          if ! grep -qx '\.env' .gitignore; then
+            echo "::error::File .env harus tercantum di .gitignore"
+            exit 1
+          fi
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::File .env tidak boleh di-commit / di-track Git"
+            exit 1
+          fi
+          echo "OK: .env tercantum di .gitignore dan tidak di-track Git"
+
+      - name: Cek SESSION_SECRET tidak hardcoded di source code
+        run: |
+          if grep -rnE "SESSION_SECRET\s*[=+]\s*['\"][^'\"]{1,}['\"]" \
+               --include='*.js' \
+               --exclude-dir=node_modules \
+               --exclude-dir=.git \
+               .; then
+            echo "::error::SESSION_SECRET terdeteksi hardcoded di source code"
+            exit 1
+          fi
+          echo "OK: SESSION_SECRET dibaca dari environment, tidak hardcoded"
+
+      - name: Cek TRUSTED_PROXY_IPS ada di .env.example
+        run: |
+          if ! grep -qx 'TRUSTED_PROXY_IPS=' .env.example; then
+            echo "::error::TRUSTED_PROXY_IPS harus ada di .env.example"
+            exit 1
+          fi
+          echo "OK: TRUSTED_PROXY_IPS ada di .env.example"

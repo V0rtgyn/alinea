@@ -18,12 +18,38 @@ const HOTSPOT_ADMIN_HOST = String(process.env.HOTSPOT_ADMIN_HOST || 'voucher.ali
 const DATA_DIR = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 const PORT = Number(process.env.PORT || 3000);
 const HOST = process.env.HOST || '127.0.0.1';
-const ADMIN_WA = String(process.env.ADMIN_WHATSAPP || '6282249337310').replace(/\D+/g, '');
+// ADMIN_WHATSAPP: nomor WhatsApp admin. Tidak ada hardcoded fallback — kosong bila tidak diatur via env.
+const ADMIN_WA = String(process.env.ADMIN_WHATSAPP || '').replace(/\D+/g, '');
+
+// TRUSTED_PROXY_IPS: daftar IP proxy tepercaya (comma-separated). Saat dikonfigurasi, header
+// cf-connecting-ip / x-forwarded-for hanya dipercaya jika ada indikasi proxy. Kosong = mode default.
+const TRUSTED_PROXY_IPS = String(process.env.TRUSTED_PROXY_IPS || '')
+  .split(',')
+  .map((s) => s.trim())
+  .filter(Boolean);
+
+// FORCE_SECURE_COOKIE: pasang flag Secure pada cookie sesi meski di belakang reverse proxy tanpa
+// X-Forwarded-Proto: nil. 1/true/yes/on = aktif. Default aktif di produksi, tidak di sini.
+const FORCE_SECURE_COOKIE = /^(1|true|yes|on)$/i.test(String(process.env.FORCE_SECURE_COOKIE || ''));
+
+// Pembayaran: QRIS hanya bila gateway aktif di RLRadius. Default transfer bank.
+const QRIS_ENABLED = /^(1|true|yes|on)$/i.test(String(process.env.PAYMENT_QRIS_ENABLED || ''));
+// Rekening manual: "BANK|NOMOR|ATAS NAMA", pisahkan beberapa rekening dengan ';'
+const BANK_ACCOUNTS = String(process.env.BANK_ACCOUNTS || '')
+  .split(';')
+  .map((raw) => raw.trim())
+  .filter(Boolean)
+  .map((raw) => {
+    const [bank = '', number = '', holder = ''] = raw.split('|').map((part) => part.trim());
+    return { bank, number, holder };
+  })
+  .filter((account) => account.bank && account.number);
 
 const LEGAL_PAGES = {
   '/syarat-langganan': '/legal/syarat-langganan.html',
   '/kebijakan-privasi': '/legal/kebijakan-privasi.html',
   '/kebijakan-penggunaan-wajar': '/legal/kebijakan-penggunaan-wajar.html',
+  '/hapus-akun': '/legal/hapus-akun.html',
 };
 
 const MIME = {
@@ -124,15 +150,29 @@ async function readJson(req, limit = 16 * 1024) {
   }
 }
 
-function clientIp(req) {
+export function clientIp(req) {
   const cf = String(req.headers.get('cf-connecting-ip') || '').trim();
-  if (/^[0-9a-fA-F:.]{3,45}$/.test(cf)) return cf;
   const xff = req.headers.get('x-forwarded-for');
-  if (xff) {
-    const first = xff.split(',')[0].trim();
-    if (/^[0-9a-fA-F:.]{3,45}$/.test(first)) return first;
-  }
+  const firstXff = xff ? xff.split(',')[0].trim() : '';
+  const hasProxyIndicator = Boolean(cf) || Boolean(firstXff);
+
+  // Jika trusted proxy dikonfigurasi dan tidak ada indikasi proxy, jangan percayai header
+  // yang disuplai klien (hindari spoofing cf-connecting-ip / x-forwarded-for).
+  if (TRUSTED_PROXY_IPS.length > 0 && !hasProxyIndicator) return 'local';
+
+  if (cf && /^[0-9a-fA-F:.]{3,45}$/.test(cf)) return cf;
+  if (firstXff && /^[0-9a-fA-F:.]{3,45}$/.test(firstXff)) return firstXff;
   return 'local';
+}
+
+function auditLog(action, details = {}) {
+  const entry = {
+    timestamp: new Date().toISOString(),
+    action,
+    ip: details.ip || 'local',
+    detail: details.detail || {},
+  };
+  console.error('[audit]', JSON.stringify(entry));
 }
 
 const buckets = new Map();
@@ -221,17 +261,18 @@ function sessionFrom(req) {
   return s;
 }
 
-async function handleApi(req, url) {
+export async function handleApi(req, url) {
   const { pathname } = url;
   const method = req.method.toUpperCase();
   const ip = clientIp(req);
 
-  const rlFail = (res) => {
+  const rlFail = (req, url, res) => {
+    const secure = isSecure(req, url) || FORCE_SECURE_COOKIE;
     if (res.code === 401 || res.code === 403) {
       return json(
         { ok: false, expired: true, message: 'Sesi berakhir. Silakan login kembali.' },
         401,
-        { 'Set-Cookie': clearCookie(isSecure(req, url)) },
+        { 'Set-Cookie': clearCookie(secure) },
       );
     }
     const outage = res.httpStatus === 0;
@@ -264,6 +305,8 @@ async function handleApi(req, url) {
     return json({
       ok: true,
       adminWhatsapp: ADMIN_WA,
+      qrisEnabled: QRIS_ENABLED,
+      bankAccounts: BANK_ACCOUNTS,
       coverage: coverageMeta(),
       updatedAt: coverageMeta().updatedAt,
     });
@@ -383,19 +426,13 @@ async function handleApi(req, url) {
 
     const result = await rlLogin(phone, password);
     if (!result.ok) {
-      if (result.httpStatus === 0) return rlFail(result);
-      if (result.httpStatus >= 500) return rlFail(result);
-      const wrongPassword = /password/i.test(result.message);
-      return json(
-        {
-          ok: false,
-          code: result.code,
-          message: wrongPassword
-            ? 'Password pelanggan salah. Gunakan password portal Anda, atau ID pelanggan 7 digit.'
-            : 'Nomor tidak ditemukan atau data login belum sesuai. Hubungi admin bila baru berlangganan.',
-        },
-        401,
-      );
+      if (result.code === 401 || result.code === 404) {
+        return json(
+          { ok: false, message: 'Nomor tidak ditemukan atau data login belum sesuai.' },
+          401,
+        );
+      }
+      return rlFail(req, url, result);
     }
     const token = String(result.data?.token || '');
     const pelanggan = result.data?.pelanggan || {};
@@ -406,7 +443,7 @@ async function handleApi(req, url) {
     const cookie = sessionCookie(
       seal({ t: token, p: phone, n: String(pelanggan.namapelanggan || '').slice(0, 80) }, ttl),
       ttl,
-      isSecure(req, url),
+      isSecure(req, url) || FORCE_SECURE_COOKIE,
     );
 
     return json(
@@ -425,7 +462,7 @@ async function handleApi(req, url) {
   }
 
   if (pathname === '/api/auth/logout' && method === 'POST') {
-    return json({ ok: true }, 200, { 'Set-Cookie': clearCookie(isSecure(req, url)) });
+    return json({ ok: true }, 200, { 'Set-Cookie': clearCookie(isSecure(req, url) || FORCE_SECURE_COOKIE) });
   }
 
   if (pathname.startsWith('/api/me')) {
@@ -435,13 +472,13 @@ async function handleApi(req, url) {
 
     if (pathname === '/api/me' && method === 'GET') {
       const dash = await rlDashboard(token);
-      if (!dash.ok) return rlFail(dash);
+      if (!dash.ok) return rlFail(req, url, dash);
       return json({ ok: true, dashboard: publicServiceData(dash.data) });
     }
 
     if (pathname === '/api/me/invoices' && method === 'GET') {
       const res = await rlInvoices(token);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       const data = res.data || {};
       return json({
         ok: true,
@@ -461,7 +498,7 @@ async function handleApi(req, url) {
     if (payMatch && method === 'POST') {
       if (!rateLimit(`pay:${ip}`, 8, 10 * 60_000)) return json({ ok: false, message: 'Terlalu banyak permintaan pembayaran.' }, 429);
       const res = await rlPayInvoice(token, payMatch[1], 'QRIS');
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       const d = res.data || {};
       return json({
         ok: true,
@@ -481,20 +518,20 @@ async function handleApi(req, url) {
     const statusMatch = pathname.match(/^\/api\/me\/invoices\/(\d{4,20})\/status$/);
     if (statusMatch && method === 'GET') {
       const res = await rlInvoiceStatus(token, statusMatch[1]);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, status: String(res.data?.status || 'UNPAID'), data: res.data || {} });
     }
 
     if (pathname === '/api/me/invoices/history' && method === 'GET') {
       const { rlInvoiceHistory } = await import('./lib/rlradius.js');
       const res = await rlInvoiceHistory(token);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, history: res.data || {} });
     }
 
     if (pathname === '/api/me/tickets' && method === 'GET') {
       const res = await rlTickets(token);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, tickets: Array.isArray(res.data) ? res.data : [] });
     }
 
@@ -519,14 +556,14 @@ async function handleApi(req, url) {
         phone,
         alamat,
       });
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, message: 'Tiket berhasil dibuat.', ticket: res.data || {} });
     }
 
     const ticketMatch = pathname.match(/^\/api\/me\/tickets\/(\d{1,12})$/);
     if (ticketMatch && method === 'GET') {
       const res = await rlTicket(token, ticketMatch[1]);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, ticket: res.data || {} });
     }
     const replyMatch = pathname.match(/^\/api\/me\/tickets\/(\d{1,12})\/reply$/);
@@ -535,19 +572,19 @@ async function handleApi(req, url) {
       const deskripsi = String(body.deskripsi || '').trim().slice(0, 1500);
       if (deskripsi.length < 2) return json({ ok: false, message: 'Balasan terlalu pendek.' }, 400);
       const res = await rlReplyTicket(token, replyMatch[1], deskripsi);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, message: 'Balasan terkirim.' });
     }
     const closeMatch = pathname.match(/^\/api\/me\/tickets\/(\d{1,12})\/close$/);
     if (closeMatch && method === 'POST') {
       const res = await rlCloseTicket(token, closeMatch[1]);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, message: 'Tiket ditutup.' });
     }
 
     if (pathname === '/api/me/wifi' && method === 'GET') {
       const res = await rlWifi(token);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, wifi: Array.isArray(res.data) ? res.data : [] });
     }
 
@@ -555,7 +592,7 @@ async function handleApi(req, url) {
       const inv = url.searchParams.get('invoice') || '';
       if (!/^\d{4,20}$/.test(inv)) return json({ ok: false, message: 'Nomor invoice tidak valid.' }, 400);
       const res = await rlInvoice(token, inv);
-      if (!res.ok) return rlFail(res);
+      if (!res.ok) return rlFail(req, url, res);
       return json({ ok: true, invoice: res.data || {} });
     }
 
@@ -685,33 +722,37 @@ async function serveStatic(url, req) {
   });
 }
 
-const server = Bun.serve({
-  hostname: HOST,
-  port: PORT,
-  async fetch(req) {
-    const url = new URL(req.url);
-    try {
-      if (url.pathname === '/api/hotspot' || url.pathname.startsWith('/api/hotspot/')) {
-        const res = await handleHotspotApi(req, url, { json, readJson, rateLimit, clientIp });
-        if (res) return res;
-      }
-      if (url.pathname.startsWith('/api/')) {
-        return await handleApi(req, url);
-      }
-      if (req.method !== 'GET' && req.method !== 'HEAD') {
-        return new Response('Method Not Allowed', { status: 405, headers: SECURITY_HEADERS });
-      }
-      return await serveStatic(url, req);
-    } catch (error) {
-      const status = Number(error?.status) || 500;
-      if (status >= 500) console.error('[server]', req.method, url.pathname, error?.stack || error);
-      if (url.pathname.startsWith('/api/')) {
-        return json({ ok: false, message: status >= 500 ? 'Terjadi kesalahan pada server.' : String(error.message) }, status);
-      }
-      return html('<!doctype html><meta charset="utf-8"><title>503</title><p>Layanan sedang sibuk. Coba lagi.</p>', status >= 500 ? 500 : status);
+export async function appFetch(req) {
+  const url = new URL(req.url);
+  try {
+    if (url.pathname === '/api/hotspot' || url.pathname.startsWith('/api/hotspot/')) {
+      const res = await handleHotspotApi(req, url, { json, readJson, rateLimit, clientIp, auditLog });
+      if (res) return res;
     }
-  },
-});
+    if (url.pathname.startsWith('/api/')) {
+      return await handleApi(req, url);
+    }
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      return new Response('Method Not Allowed', { status: 405, headers: SECURITY_HEADERS });
+    }
+    return await serveStatic(url, req);
+  } catch (error) {
+    const status = Number(error?.status) || 500;
+    if (status >= 500) console.error('[server]', req.method, url.pathname, error?.stack || error);
+    if (url.pathname.startsWith('/api/')) {
+      return json({ ok: false, message: status >= 500 ? 'Terjadi kesalahan pada server.' : String(error.message) }, status);
+    }
+    return html('<!doctype html><meta charset="utf-8"><title>503</title><p>Layanan sedang sibuk. Coba lagi.</p>', status >= 500 ? 500 : status);
+  }
+}
 
-console.log(`[alinea] listening on http://${HOST}:${server.port}`);
-console.log(`[alinea] RLRadius: ${rlConfigured() ? 'configured' : 'MISSING CREDENTIALS'}`);
+if (import.meta.main) {
+  const server = Bun.serve({
+    hostname: HOST,
+    port: PORT,
+    fetch: appFetch,
+  });
+
+  console.log(`[alinea] listening on http://${HOST}:${server.port}`);
+  console.log(`[alinea] RLRadius: ${rlConfigured() ? 'configured' : 'MISSING CREDENTIALS'}`);
+}

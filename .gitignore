@@ -15,5 +15,20 @@ promo/out/
 promo/assets/*.pgm
 promo/assets/jingle.wav
 
+# Android app
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/*.iml
+android/captures/
+android/.kotlin/
+*.jks
+*.keystore
+!android/debug.keystore
+android/keystore.properties
+.keystore/
+
 # Riwayat latensi runtime (dibuat server, jangan di-commit/deploy)
 data/looking-glass-history.json
